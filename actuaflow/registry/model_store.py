@@ -1,3 +1,4 @@
+import logging
 import os
 import pickle
 import json
@@ -6,7 +7,10 @@ from typing import Optional
 import pandas as pd
 from datetime import datetime
 
+from actuaflow.explain.change_explainer import ChangeExplainer
 from actuaflow.glm.models import BaseGLM
+
+logger = logging.getLogger(__name__)
 
 
 class ModelStore:
@@ -60,11 +64,11 @@ class ModelStore:
             "model_type": type(model).__name__,
             "family": getattr(model, 'family', None),
             "link": getattr(model, 'link', None),
-            "aic": getattr(model, '_result', {}).get('aic', None) if hasattr(model, '_result') and model._result else None,
-            "bic": getattr(model, '_result', {}).get('bic', None) if hasattr(model, '_result') and model._result else None,
+            "aic": getattr(model, 'result_', None).aic if hasattr(model, 'fitted_') and model.fitted_ else None,
+            "bic": getattr(model, 'result_', None).bic if hasattr(model, 'fitted_') and model.fitted_ else None,
             "n_obs": getattr(model, '_n_obs', None),
             "formula": getattr(model, '_formula', None),
-            "params_keys": list(getattr(model, '_result', {}).get('params', {}).keys()) if hasattr(model, '_result') and model._result else []
+            "params_keys": list(model.result_.coefficients.keys()) if hasattr(model, 'fitted_') and model.fitted_ else []
         }
 
         # Save sidecar JSON
@@ -154,16 +158,16 @@ class ModelStore:
         comparison = pd.DataFrame({
             'metric': ['aic', 'bic', 'n_obs', 'family', 'link', 'formula'],
             f'{tag_a}': [
-                getattr(model_a, '_result', {}).get('aic', None) if hasattr(model_a, '_result') and model_a._result else None,
-                getattr(model_a, '_result', {}).get('bic', None) if hasattr(model_a, '_result') and model_a._result else None,
+                model_a.result_.aic if hasattr(model_a, 'fitted_') and model_a.fitted_ else None,
+                model_a.result_.bic if hasattr(model_a, 'fitted_') and model_a.fitted_ else None,
                 getattr(model_a, '_n_obs', None),
                 getattr(model_a, 'family', None),
                 getattr(model_a, 'link', None),
                 getattr(model_a, '_formula', None)
             ],
             f'{tag_b}': [
-                getattr(model_b, '_result', {}).get('aic', None) if hasattr(model_b, '_result') and model_b._result else None,
-                getattr(model_b, '_result', {}).get('bic', None) if hasattr(model_b, '_result') and model_b._result else None,
+                model_b.result_.aic if hasattr(model_b, 'fitted_') and model_b.fitted_ else None,
+                model_b.result_.bic if hasattr(model_b, 'fitted_') and model_b.fitted_ else None,
                 getattr(model_b, '_n_obs', None),
                 getattr(model_b, 'family', None),
                 getattr(model_b, 'link', None),
@@ -172,19 +176,23 @@ class ModelStore:
         })
 
         # Coefficient comparison
-        if hasattr(model_a, '_result') and model_a._result and hasattr(model_b, '_result') and model_b._result:
-            params_a = model_a._result.params
-            params_b = model_b._result.params
+        if hasattr(model_a, 'fitted_') and model_a.fitted_ and hasattr(model_b, 'fitted_') and model_b.fitted_:
+            params_a = pd.Series(model_a.result_.coefficients)
+            params_b = pd.Series(model_b.result_.coefficients)
 
             all_params = set(params_a.index).union(set(params_b.index))
             coef_comparison = []
+
+            baseline_a = params_a.iloc[0] if len(params_a) > 0 else None
+            baseline_b = params_b.iloc[0] if len(params_b) > 0 else None
+
             for param in all_params:
                 coef_a = params_a.get(param, None)
                 coef_b = params_b.get(param, None)
-                abs_diff = (coef_a - coef_b) if coef_a is not None and coef_b is not None else None
-                pct_diff = (abs_diff / coef_a * 100) if coef_a and abs_diff else None
-                relativity_a = coef_a / params_a.iloc[0] if len(params_a) > 0 and coef_a else None
-                relativity_b = coef_b / params_b.iloc[0] if len(params_b) > 0 and coef_b else None
+                abs_diff = (coef_b - coef_a) if coef_a is not None and coef_b is not None else None
+                pct_diff = (abs_diff / coef_a * 100) if coef_a not in (None, 0) and abs_diff is not None else None
+                relativity_a = coef_a / baseline_a if baseline_a not in (None, 0) and coef_a is not None else None
+                relativity_b = coef_b / baseline_b if baseline_b not in (None, 0) and coef_b is not None else None
 
                 coef_comparison.append({
                     'param': param,
@@ -197,10 +205,15 @@ class ModelStore:
                 })
 
             coef_df = pd.DataFrame(coef_comparison)
-            # Concatenate the two dataframes
             result = pd.concat([comparison, coef_df], ignore_index=True)
         else:
             result = comparison
+
+        try:
+            summary = ChangeExplainer(model_a, model_b).plain_english_summary()
+            logger.info('Model comparison summary: %s', summary)
+        except Exception:
+            logger.exception('Failed to generate plain english summary for model comparison.')
 
         return result
 
@@ -229,7 +242,7 @@ class ModelStore:
         pred_b = model_b.predict(newdata)
 
         diff = pred_a - pred_b
-        pct_diff = (diff / pred_a * 100).where(pred_a != 0, 0)
+        pct_diff = np.where(pred_a != 0, diff / pred_a * 100, 0)
 
         return pd.DataFrame({
             'pred_a': pred_a,

@@ -90,6 +90,9 @@ from actuaflow.config.settings import settings
 # Model Registry
 from actuaflow.registry.model_store import ModelStore
 
+# Explainability
+from actuaflow.explain.change_explainer import ChangeExplainer
+
 __all__ = [
     # Version
     "__version__",
@@ -132,4 +135,6 @@ __all__ = [
     "settings",
     # Model Registry
     "ModelStore",
+    # Explainability
+    "ChangeExplainer",
 ]
