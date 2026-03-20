@@ -16,6 +16,10 @@ extensions = [
     'sphinx.ext.viewcode',      # Adds links to source code
 ]
 
+# Napoleon settings for NumPy docstring style
+napoleon_google_docstring = False
+napoleon_numpy_docstring = True
+
 templates_path = ['_templates']
 exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store']
 
