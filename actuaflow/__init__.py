@@ -95,6 +95,7 @@ from actuaflow.explain.change_explainer import ChangeExplainer
 
 # Assumptions and projections
 from actuaflow.assumptions.projection import AssumptionProjector, InflationAdjuster
+from actuaflow.assumptions.assumption_helper import AssumptionHelper
 
 __all__ = [
     # Version
@@ -143,4 +144,5 @@ __all__ = [
     # Assumptions
     "AssumptionProjector",
     "InflationAdjuster",
+    "AssumptionHelper",
 ]
