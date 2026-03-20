@@ -64,6 +64,7 @@ from actuaflow.glm.diagnostics import (
 
 # Core GLM models
 from actuaflow.glm.models import BaseGLM, FrequencyGLM, SeverityGLM, TweedieGLM
+from actuaflow.glm.zero_inflated import ZeroInflatedPoisson, ZeroInflatedNegativeBinomial
 from actuaflow.portfolio.elasticity import (
     compute_elasticity_curve,
     estimate_demand_elasticity,
@@ -151,4 +152,6 @@ __all__ = [
     "AssumptionHelper",
     "BuhlmannCredibility",
     "LimitedFluctuationCredibility",
+    "ZeroInflatedPoisson",
+    "ZeroInflatedNegativeBinomial",
 ]

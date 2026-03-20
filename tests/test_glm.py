@@ -18,6 +18,7 @@ from scipy import stats
 from actuaflow.glm.models import (
     BaseGLM, FrequencyGLM, SeverityGLM, TweedieGLM, ModelResult
 )
+from actuaflow.glm.zero_inflated import ZeroInflatedPoisson, ZeroInflatedNegativeBinomial
 from actuaflow.glm.diagnostics import (
     compute_diagnostics, check_overdispersion, compute_vif,
     compute_lift_curve, compute_gini_index, compute_lorenz_curve
@@ -257,6 +258,47 @@ class TestBaseGLM:
         
         link_pred = model.predict(type='link')
         response_pred = model.predict(type='response')
+
+
+class TestZeroInflatedModels:
+    def test_zero_inflated_poisson_fit_predict(self, sample_data):
+        # use simple data with some structural zeros to trigger zero inflation
+        df = sample_data.copy()
+        df.loc[:20, 'claim_count'] = 0
+
+        model = ZeroInflatedPoisson(max_iterations=50, tol=1e-6)
+        model.fit(df, 'claim_count ~ age_group')
+
+        assert model.result_.params is not None
+        assert isinstance(model.inflation_params_, dict)
+
+        mean_pred = model.predict(which='mean')
+        count_pred = model.predict(which='count')
+        zero_prob = model.predict(which='zero_prob')
+
+        assert len(mean_pred) == len(df)
+        assert len(count_pred) == len(df)
+        assert len(zero_prob) == len(df)
+        assert (zero_prob >= 0).all() and (zero_prob <= 1).all()
+
+        diag = model.diagnostics()
+        assert 'pct_structural_zeros' in diag
+        assert 'vuong_V' in diag
+
+    def test_zero_inflated_negative_binomial_fit(self, sample_data):
+        df = sample_data.copy()
+        df.loc[:20, 'claim_count'] = 0
+
+        model = ZeroInflatedNegativeBinomial(max_iterations=50, tol=1e-6)
+        model.fit(df, 'claim_count ~ age_group')
+
+        assert model.result_.params is not None
+        assert isinstance(model.inflation_params_, dict)
+
+        # check that the model has the same API for predictions
+        assert len(model.predict(which='mean')) == len(df)
+        assert len(model.predict(which='zero_prob')) == len(df)
+
         
         # For log link: response = exp(link)
         np.testing.assert_array_almost_equal(
