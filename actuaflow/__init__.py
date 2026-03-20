@@ -93,6 +93,9 @@ from actuaflow.registry.model_store import ModelStore
 # Explainability
 from actuaflow.explain.change_explainer import ChangeExplainer
 
+# Assumptions and projections
+from actuaflow.assumptions.projection import AssumptionProjector, InflationAdjuster
+
 __all__ = [
     # Version
     "__version__",
@@ -137,4 +140,7 @@ __all__ = [
     "ModelStore",
     # Explainability
     "ChangeExplainer",
+    # Assumptions
+    "AssumptionProjector",
+    "InflationAdjuster",
 ]
