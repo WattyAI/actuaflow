@@ -63,6 +63,8 @@ except ImportError:
     class InvalidLinkError(ValueError): pass  # type: ignore
     class PredictionDataMismatchError(ValueError): pass  # type: ignore
 
+from actuaflow.config.settings import settings
+
 logger = logging.getLogger(__name__)
 
 
@@ -173,6 +175,8 @@ class BaseGLM:
         - 'identity': Identity link
         - 'inverse': Inverse link
         - 'inverse_squared': Inverse squared link
+    max_iterations : int, default=100
+        Maximum number of iterations for model fitting
     
     Attributes
     ----------
@@ -216,15 +220,16 @@ class BaseGLM:
     for concurrent fitting operations.
     """
     
-    def __init__(self, family: str = 'poisson', link: str = 'log') -> None:
+    def __init__(self, family: str = settings.default_family, link: str = settings.default_link, max_iterations: int = settings.max_iterations) -> None:
         self.family: str = family.lower()
         self.link: str = link.lower()
+        self.max_iterations: int = max_iterations
         self._reset_state()
         
         # Validate family-link combination
         self._validate_family_link_combination(self.family, self.link)
         
-        logger.info(f"Initialized {self.__class__.__name__} with family={family}, link={link}")
+        logger.info(f"Initialized {self.__class__.__name__} with family={family}, link={link}, max_iterations={max_iterations}")
     
     def _reset_state(self) -> None:
         """
@@ -710,6 +715,7 @@ class BaseGLM:
                     )
             
             # Fit model
+            kwargs.setdefault('maxiter', self.max_iterations)
             backend_result = model.fit(**kwargs)
             self._backend_result = backend_result
             
@@ -1063,12 +1069,12 @@ class FrequencyGLM(BaseGLM):
     >>> diag = freq_model.diagnostics()
     """
     
-    def __init__(self, family: str = 'poisson', link: str = 'log') -> None:
+    def __init__(self, family: str = settings.default_family, link: str = settings.default_link, max_iterations: int = settings.max_iterations) -> None:
         if family.lower() not in ['poisson', 'negative_binomial']:
             raise InvalidFamilyError(
                 f"Frequency models must use 'poisson' or 'negative_binomial', got '{family}'"
             )
-        super().__init__(family=family, link=link)
+        super().__init__(family=family, link=link, max_iterations=max_iterations)
 
 
 class SeverityGLM(BaseGLM):
@@ -1092,13 +1098,13 @@ class SeverityGLM(BaseGLM):
     >>> predictions = sev_model.predict()
     """
     
-    def __init__(self, family: str = 'gamma', link: str = 'log') -> None:
+    def __init__(self, family: str = 'gamma', link: str = settings.default_link, max_iterations: int = settings.max_iterations) -> None:
         valid_families = ['gamma', 'inverse_gaussian', 'lognormal']
         if family.lower() not in valid_families:
             raise InvalidFamilyError(
                 f"Severity models must use one of {valid_families}, got '{family}'"
             )
-        super().__init__(family=family, link=link)
+        super().__init__(family=family, link=link, max_iterations=max_iterations)
         self._lognormal_transform = False
     
     def fit(
@@ -1220,7 +1226,7 @@ class TweedieGLM(BaseGLM):
     >>> predictions = tweedie.predict()
     """
     
-    def __init__(self, var_power: float = 1.5, link: str = 'log') -> None:
+    def __init__(self, var_power: float = 1.5, link: str = settings.default_link, max_iterations: int = settings.max_iterations) -> None:
         if not 0 <= var_power <= 3:
             raise InvalidValueError(
                 column='var_power',
@@ -1228,7 +1234,7 @@ class TweedieGLM(BaseGLM):
             )
         
         self.var_power = var_power
-        super().__init__(family='tweedie', link=link)
+        super().__init__(family='tweedie', link=link, max_iterations=max_iterations)
     
     def _get_family_and_link(self) -> families.Family:
         """Override to set var_power for Tweedie."""
