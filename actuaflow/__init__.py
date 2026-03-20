@@ -97,6 +97,10 @@ from actuaflow.explain.change_explainer import ChangeExplainer
 from actuaflow.assumptions.projection import AssumptionProjector, InflationAdjuster
 from actuaflow.assumptions.assumption_helper import AssumptionHelper
 
+# Credibility
+from actuaflow.credibility.buhlmann import BuhlmannCredibility
+from actuaflow.credibility.limited_fluctuation import LimitedFluctuationCredibility
+
 __all__ = [
     # Version
     "__version__",
@@ -145,4 +149,6 @@ __all__ = [
     "AssumptionProjector",
     "InflationAdjuster",
     "AssumptionHelper",
+    "BuhlmannCredibility",
+    "LimitedFluctuationCredibility",
 ]
