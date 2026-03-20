@@ -3,6 +3,19 @@ import pandas as pd
 
 
 class BuhlmannCredibility:
+    """Implement classical Bühlmann credibility for experience rating.
+
+    This class is designed for grouped loss data where each group has exposure and losses.
+    It computes group-level statistics and derives credibility weights for each group.
+
+    Attributes:
+        K: Bühlmann credibility parameter (EPV/VHM, or inf for zero variance of hypothetical means).
+        EPV: Expected value of process variance.
+        VHM: Variance of hypothetical means.
+        grand_mean: Overall mean across all groups, weighted by exposure.
+        summary_table: DataFrame with per-group credibility results after fitting.
+    """
+
     def __init__(self):
         self._fitted = False
         self.K = None
@@ -12,6 +25,21 @@ class BuhlmannCredibility:
         self.summary_table = None
 
     def fit(self, data: pd.DataFrame, group_col: str, exposure_col: str, loss_col: str):
+        """Fit Bühlmann credibility to grouped experience data.
+
+        Parameters:
+            data: DataFrame containing grouping, exposure, and loss amount columns.
+            group_col: column name of group identifier.
+            exposure_col: column name of exposures.
+            loss_col: column name of loss amounts or frequencies.
+
+        Returns:
+            self with fitted parameters and summary_table.
+
+        Raises:
+            KeyError: when required columns are missing.
+            ValueError: when data is empty or exposures are non-positive.
+        """
         if group_col not in data.columns or exposure_col not in data.columns or loss_col not in data.columns:
             raise KeyError("group_col, exposure_col and loss_col must exist in data")
 
@@ -59,27 +87,42 @@ class BuhlmannCredibility:
             'total_exposure': 'exposure',
             'weighted_mean': 'group_mean'
         })
-        table['credibility'] = table['exposure'] / (table['exposure'] + self.K) if np.isfinite(self.K) else 0.0
+
+        if np.isfinite(self.K):
+            table['credibility'] = table['exposure'] / (table['exposure'] + self.K)
+        else:
+            table['credibility'] = 0.0
+
+        table['credibility'] = table['credibility'].clip(lower=0.0, upper=1.0)
         table['blended_rate'] = table['credibility'] * table['group_mean'] + (1 - table['credibility']) * self.grand_mean
 
-        self.summary_table = pd.DataFrame({
-            'K': [self.K],
-            'EPV': [self.EPV],
-            'VHM': [self.VHM],
-            'grand_mean': [self.grand_mean],
-            'mean_exposure': [mean_exposure],
-        })
+        # build a summary table with one row per group and repeated global parameters
+        self.summary_table = table.rename(columns={'blended_rate': 'blended'}).copy()
+        self.summary_table['K'] = self.K
+        self.summary_table['EPV'] = self.EPV
+        self.summary_table['VHM'] = self.VHM
+        self.summary_table['grand_mean'] = self.grand_mean
+        self.summary_table['mean_exposure'] = mean_exposure
 
-        self.summary_table = pd.concat([self.summary_table, pd.DataFrame({'group': table[group_col],
-                                                                           'exposure': table['exposure'],
-                                                                           'group_mean': table['group_mean'],
-                                                                           'credibility': table['credibility'],
-                                                                           'blended': table['blended_rate']})], axis=1)
+        # reorder columns for readability
+        self.summary_table = self.summary_table[['K', 'EPV', 'VHM', 'grand_mean', 'mean_exposure',
+                                                 group_col, 'exposure', 'group_mean', 'credibility', 'blended']]
 
         self._fitted = True
         return self
 
     def credibility(self, exposure: float or pd.Series) -> pd.Series:
+        """Compute credibility factor z for provided exposure(s).
+
+        Parameters:
+            exposure: scalar or pandas Series of exposures.
+
+        Returns:
+            z factor (scalar or pandas Series) clipped between 0 and 1.
+
+        Raises:
+            RuntimeError: if model is not fitted yet.
+        """
         if not self._fitted:
             raise RuntimeError("Model must be fitted first")
 
@@ -94,6 +137,18 @@ class BuhlmannCredibility:
         return float(np.clip(val, 0.0, 1.0))
 
     def blend(self, experience_rate, exposure, manual_rate=None):
+        """Blend experience rate with base rate using credibility weight.
+
+        If manual_rate is provided, uses it as base; otherwise uses grand_mean.
+
+        Parameters:
+            experience_rate: group experience rate (scalar or Series).
+            exposure: group exposure (scalar or Series).
+            manual_rate: optional base rate (scalar).
+
+        Returns:
+            Blended rate (scalar or Series).
+        """
         z = self.credibility(exposure)
         if manual_rate is None:
             base = self.grand_mean
@@ -106,6 +161,11 @@ class BuhlmannCredibility:
         return float(z) * float(experience_rate) + (1 - float(z)) * base
 
     def summary(self) -> pd.DataFrame:
+        """Return fitted summary table for each group.
+
+        Raises:
+            RuntimeError: if model is not fitted yet.
+        """
         if not self._fitted or self.summary_table is None:
             raise RuntimeError("Model must be fitted first")
         return self.summary_table
