@@ -68,6 +68,13 @@ from actuaflow.config.settings import settings
 logger = logging.getLogger(__name__)
 
 
+# Import ModelStore for convenience methods
+try:
+    from actuaflow.registry.model_store import ModelStore
+except ImportError:
+    ModelStore = None  # type: ignore
+
+
 @dataclass(frozen=True)
 class ModelResult:
     """
@@ -1046,6 +1053,49 @@ class BaseGLM:
                 diag['dispersion_warning'] = 'Acceptable'
         
         return diag
+
+    def save(self, name: str, tag: str = "latest", reason: str = "") -> str:
+        """
+        Save this model to the model store.
+
+        Parameters
+        ----------
+        name : str
+            Model name
+        tag : str, default="latest"
+            Version tag
+        reason : str, default=""
+            Reason for saving
+
+        Returns
+        -------
+        str
+            Path to saved model
+        """
+        if ModelStore is None:
+            raise ImportError("ModelStore not available")
+        return ModelStore().save(self, name, tag, reason)
+
+    @classmethod
+    def load(cls, name: str, tag: str = "latest") -> "BaseGLM":
+        """
+        Load a model from the model store.
+
+        Parameters
+        ----------
+        name : str
+            Model name
+        tag : str, default="latest"
+            Version tag
+
+        Returns
+        -------
+        BaseGLM
+            Loaded model
+        """
+        if ModelStore is None:
+            raise ImportError("ModelStore not available")
+        return ModelStore().load(name, tag)
 
 
 class FrequencyGLM(BaseGLM):

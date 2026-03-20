@@ -87,6 +87,9 @@ from actuaflow.utils.validation import validate_family_link, validate_formula
 # Configuration
 from actuaflow.config.settings import settings
 
+# Model Registry
+from actuaflow.registry.model_store import ModelStore
+
 __all__ = [
     # Version
     "__version__",
@@ -127,4 +130,6 @@ __all__ = [
     "validate_family_link",
     # Configuration
     "settings",
+    # Model Registry
+    "ModelStore",
 ]
