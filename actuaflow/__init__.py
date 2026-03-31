@@ -65,6 +65,7 @@ from actuaflow.glm.diagnostics import (
 # Core GLM models
 from actuaflow.glm.models import BaseGLM, FrequencyGLM, SeverityGLM, TweedieGLM
 from actuaflow.glm.zero_inflated import ZeroInflatedPoisson, ZeroInflatedNegativeBinomial
+from actuaflow.glm.hurdle import HurdleGamma, HurdleLognormal
 from actuaflow.portfolio.elasticity import (
     compute_elasticity_curve,
     estimate_demand_elasticity,
@@ -116,6 +117,9 @@ __all__ = [
     "compute_vif",
     "compute_lift_curve",
     "compute_gini_index",
+    # Hurdle
+    "HurdleGamma",
+    "HurdleLognormal",
     # Frequency-Severity
     "FrequencyModel",
     "SeverityModel",

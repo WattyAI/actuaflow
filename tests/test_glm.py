@@ -19,6 +19,7 @@ from actuaflow.glm.models import (
     BaseGLM, FrequencyGLM, SeverityGLM, TweedieGLM, ModelResult
 )
 from actuaflow.glm.zero_inflated import ZeroInflatedPoisson, ZeroInflatedNegativeBinomial
+from actuaflow.glm.hurdle import HurdleGamma, HurdleLognormal
 from actuaflow.glm.diagnostics import (
     compute_diagnostics, check_overdispersion, compute_vif,
     compute_lift_curve, compute_gini_index, compute_lorenz_curve
@@ -296,15 +297,115 @@ class TestZeroInflatedModels:
         assert isinstance(model.inflation_params_, dict)
 
         # check that the model has the same API for predictions
-        assert len(model.predict(which='mean')) == len(df)
+        mean_pred = model.predict(which='mean')
+        count_pred = model.predict(which='count')
+        assert len(mean_pred) == len(df)
         assert len(model.predict(which='zero_prob')) == len(df)
 
-        
-        # For log link: response = exp(link)
-        np.testing.assert_array_almost_equal(
-            response_pred, np.exp(link_pred), decimal=5
-        )
-    
+        # For zero-inflated formulations mean and count (conditional) should be equal here
+        np.testing.assert_array_almost_equal(mean_pred, count_pred, decimal=6)
+
+
+class TestHurdleModels:
+    """Tests for Hurdle model implementation."""
+
+    def test_hurdle_gamma_fit_predict(self, severity_data):
+        data = severity_data.copy()
+
+        model = HurdleGamma(max_iterations=50)
+        model.fit(data, 'amount ~ age_group', 'amount ~ age_group')
+
+        assert model._fitted
+        mean_pred = model.predict(which='mean')
+        claim_prob = model.predict(which='claim_prob')
+        severity_pred = model.predict(which='severity')
+
+        assert len(mean_pred) == len(data)
+        assert len(claim_prob) == len(data)
+        assert len(severity_pred) == len(data)
+        assert (claim_prob >= 0).all() and (claim_prob <= 1).all()
+
+        # mean = claim_prob * severity
+        np.testing.assert_allclose(mean_pred, claim_prob * severity_pred, rtol=1e-6)
+
+        diag = model.diagnostics()
+        assert 'binary_aic' in diag
+        assert 'positive_aic' in diag
+        assert 'combined_aic' in diag
+        assert 'pct_zeros' in diag
+
+    def test_hurdle_lognormal_fit_predict(self, severity_data):
+        data = severity_data.copy()
+
+        model = HurdleLognormal(max_iterations=50)
+        model.fit(data, 'amount ~ age_group', 'amount ~ age_group')
+
+        assert model._fitted
+        mean_pred = model.predict(which='mean')
+        claim_prob = model.predict(which='claim_prob')
+        severity_pred = model.predict(which='severity')
+
+        assert len(mean_pred) == len(data)
+        assert len(claim_prob) == len(data)
+        assert len(severity_pred) == len(data)
+        assert (claim_prob >= 0).all() and (claim_prob <= 1).all()
+
+        np.testing.assert_allclose(mean_pred, claim_prob * severity_pred, rtol=1e-6)
+
+        diag = model.diagnostics()
+        assert 'binary_aic' in diag
+        assert 'positive_aic' in diag
+        assert 'combined_aic' in diag
+        assert 'pct_zeros' in diag
+
+    def test_hurdle_predict_invalid_which(self, severity_data):
+        model = HurdleGamma(max_iterations=10)
+        model.fit(severity_data, 'amount ~ age_group', 'amount ~ age_group')
+        with pytest.raises(ValueError):
+            model.predict(which='invalid')
+
+    def test_hurdle_result_property(self, severity_data):
+        model = HurdleGamma(max_iterations=10)
+        model.fit(severity_data, 'amount ~ age_group', 'amount ~ age_group')
+        result = model.result_
+        assert 'binary' in result and 'positive' in result
+        assert result['combined_aic'] == pytest.approx(result['binary_aic'] + result['positive_aic'])
+
+    def test_hurdle_diagnostics_types(self, severity_data):
+        model = HurdleGamma(max_iterations=10)
+        model.fit(severity_data, 'amount ~ age_group', 'amount ~ age_group')
+        diag = model.diagnostics()
+        assert isinstance(diag, dict)
+
+    def test_hurdle_with_external_data(self, severity_data):
+        model = HurdleGamma(max_iterations=10)
+        model.fit(severity_data, 'amount ~ age_group', 'amount ~ age_group')
+        newdata = severity_data.sample(10, random_state=42).reset_index(drop=True)
+        prediction = model.predict(newdata=newdata, which='mean')
+        assert len(prediction) == 10
+
+    def test_hurdle_logical_default_mean(self, severity_data):
+        model = HurdleGamma(max_iterations=10)
+        model.fit(severity_data, 'amount ~ age_group', 'amount ~ age_group')
+        assert np.all(model.predict(which='mean') >= 0)
+
+    def test_hurdle_binary_only_indicator(self, severity_data):
+        model = HurdleGamma(max_iterations=10)
+        model.fit(severity_data, 'amount ~ age_group', 'amount ~ age_group')
+        assert model.pct_zeros >= 0
+
+    def test_hurdle_lognormal_backtransformation(self, severity_data):
+        model = HurdleLognormal(max_iterations=10)
+        model.fit(severity_data, 'amount ~ age_group', 'amount ~ age_group')
+        assert np.all(model.predict(which='severity') > 0)
+
+    def test_hurdle_diagnostics_works(self, severity_data):
+        model = HurdleLognormal(max_iterations=10)
+        model.fit(severity_data, 'amount ~ age_group', 'amount ~ age_group')
+        diag = model.diagnostics()
+        assert diag['pct_zeros'] >= 0
+
+
     def test_summary_before_fit_raises(self):
         """Test summary before fit raises error."""
         model = BaseGLM()

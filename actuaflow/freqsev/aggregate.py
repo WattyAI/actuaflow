@@ -169,9 +169,18 @@ class AggregateModel:
         pd.Series
             Pure premium predictions
         """
-        freq_pred = self.frequency_model.predict(data)
-        sev_pred = self.severity_model.predict(data)
-        
+        def _safe_predict(model, data):
+            try:
+                return model.predict(data)
+            except TypeError:
+                try:
+                    return model.predict(data, which='mean')
+                except TypeError:
+                    return model.predict(data, type='response')
+
+        freq_pred = np.asarray(_safe_predict(self.frequency_model, data), dtype=float)
+        sev_pred = np.asarray(_safe_predict(self.severity_model, data), dtype=float)
+
         pure_premium = freq_pred * sev_pred
         
         if exposure:
