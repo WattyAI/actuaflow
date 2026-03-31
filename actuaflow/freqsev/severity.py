@@ -22,6 +22,7 @@ import pandas as pd
 
 from actuaflow.glm.diagnostics import compute_diagnostics
 from actuaflow.glm.models import SeverityGLM
+from actuaflow.freqsev.large_loss import LargeLossHandler
 
 logger = logging.getLogger(__name__)
 
@@ -63,6 +64,7 @@ class SeverityModel:
         self.model_: Optional[SeverityGLM] = None
         self.data_: Optional[pd.DataFrame] = None
         self.diagnostics_: Optional[Dict[str, Any]] = None
+        self.large_loss_handler_: Optional[LargeLossHandler] = None
     
     def prepare_data(
         self,
@@ -197,6 +199,28 @@ class SeverityModel:
             raise ValueError("Model must be fitted first")
         
         return self.model_.predict(newdata)
+
+    def fit_large_loss_handler(
+        self,
+        amount_col: str = 'amount',
+        threshold: Optional[float] = None,
+        percentile: Optional[float] = None
+    ) -> LargeLossHandler:
+        """Fit a LargeLossHandler to the currently prepared or raw data."""
+        if self.data_ is None:
+            raise ValueError("No data available. Call prepare_data() first")
+
+        if amount_col not in self.data_.columns:
+            raise ValueError(f"amount_col '{amount_col}' not found in data")
+
+        self.large_loss_handler_ = LargeLossHandler()
+        self.large_loss_handler_.fit(
+            self.data_[amount_col],
+            threshold=threshold,
+            percentile=percentile,
+        )
+
+        return self.large_loss_handler_
     
     def summary(self) -> pd.DataFrame:
         """Get model summary table."""

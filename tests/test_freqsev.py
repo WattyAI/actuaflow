@@ -24,6 +24,7 @@ from unittest.mock import MagicMock, patch
 
 from actuaflow.freqsev.frequency import FrequencyModel
 from actuaflow.freqsev.severity import SeverityModel
+from actuaflow.freqsev.large_loss import LargeLossHandler
 from actuaflow.freqsev.aggregate import (
     AggregateModel, combine_models, calculate_premium, premium_waterfall
 )
@@ -608,6 +609,39 @@ class TestSeverityModelExpanded:
         model = SeverityModel()
         with pytest.raises(ValueError, match="No data available"):
             model.fit(formula='y ~ x')
+
+    def test_large_loss_handler_basic_usage(self, claims_with_amounts):
+        """Basic LargeLossHandler fitting, apply, and summary."""
+        llh = LargeLossHandler()
+        llh.fit(claims_with_amounts['amount'], percentile=0.9)
+
+        summary = llh.summary()
+        assert summary['threshold'] > 0
+        assert summary['n_excess'] > 0
+        assert summary['tail_alpha'] is not None
+        assert summary['tail_scale'] is not None
+        assert summary['large_loss_load'] >= 0
+
+        applied = llh.apply(claims_with_amounts['amount'])
+        assert 'original' in applied.columns
+        assert 'capped' in applied.columns
+        assert 'excess' in applied.columns
+        assert 'large_loss_flag' in applied.columns
+
+        load = llh.implied_load(target_pct=0.995)
+        assert load >= 0
+
+        fig = llh.plot_severity_distribution()
+        assert fig is not None
+
+    def test_severity_model_large_loss_integration(self, claims_with_amounts):
+        """Test SeverityModel can produce LargeLossHandler from prepared data."""
+        model = SeverityModel()
+        _ = model.prepare_data(claims_with_amounts, amount_col='amount', filter_zeros=True)
+
+        llh = model.fit_large_loss_handler(amount_col='amount', percentile=0.92)
+        assert isinstance(llh, LargeLossHandler)
+        assert llh.threshold_ is not None
 
 
 # ============================================================================
