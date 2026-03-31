@@ -9,6 +9,7 @@ from datetime import datetime
 
 from actuaflow.explain.change_explainer import ChangeExplainer
 from actuaflow.glm.models import BaseGLM
+from actuaflow.core.events import EventBus, ModelSavedEvent
 
 logger = logging.getLogger(__name__)
 
@@ -75,6 +76,15 @@ class ModelStore:
         json_path = model_dir / f"{tag}.json"
         with open(json_path, 'w') as f:
             json.dump(metadata, f, indent=2)
+
+        EventBus.publish(
+            ModelSavedEvent(
+                model=model,
+                timestamp=datetime.now(),
+                name=name,
+                tag=tag,
+            )
+        )
 
         return str(pkl_path)
 

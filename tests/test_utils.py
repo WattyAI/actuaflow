@@ -21,13 +21,17 @@ import numpy as np
 import pandas as pd
 from datetime import datetime, timedelta
 
+from actuaflow.core.events import EventBus, ModelFittedEvent, ModelSavedEvent
+from actuaflow.registry.model_store import ModelStore
+from actuaflow.glm.models import FrequencyGLM
+
 from actuaflow.utils.data import (
     load_data,
     validate_data,
     prepare_frequency_data,
     prepare_severity_data,
-        split_train_test,
-        calculate_exposure,
+    split_train_test,
+    calculate_exposure,
 )
 from actuaflow.utils.validation import (
     validate_formula,
@@ -905,6 +909,34 @@ class TestRetryAndContextManager:
             pass
 
         assert model._result is None
+
+    def test_event_bus_model_fitted_and_saved(self, tmp_path):
+        EventBus.clear()
+        fitted_events = []
+        saved_events = []
+
+        EventBus.subscribe(ModelFittedEvent, lambda e: fitted_events.append(e))
+        EventBus.subscribe(ModelSavedEvent, lambda e: saved_events.append(e))
+
+        data = pd.DataFrame({
+            'y': np.random.poisson(2, size=50),
+            'x': np.random.normal(0, 1, size=50),
+        })
+
+        model = FrequencyGLM()
+        model.fit(data, 'y ~ x')
+
+        assert len(fitted_events) == 1
+        assert fitted_events[0].formula == 'y ~ x'
+        assert fitted_events[0].n_obs == 50
+
+        store = ModelStore(base_path=str(tmp_path))
+        path = store.save(model, name='test_model', tag='v1', reason='unit test')
+
+        assert path.endswith('.pkl')
+        assert len(saved_events) == 1
+        assert saved_events[0].name == 'test_model'
+        assert saved_events[0].tag == 'v1'
 
 
 # ============================================================================

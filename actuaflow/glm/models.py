@@ -18,6 +18,7 @@ import re
 import warnings
 from copy import deepcopy
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any, Dict, Generic, List, Optional, Protocol, Tuple, TypeVar, Union
 
 import numpy as np
@@ -65,6 +66,8 @@ except ImportError:
     class PredictionDataMismatchError(ValueError): pass  # type: ignore
 
 from actuaflow.config.settings import settings
+from actuaflow.core.events import EventBus, ModelFittedEvent, ModelPredictionEvent
+from actuaflow.core.strategy import FittingStrategy, StatsmodelsFitting
 
 logger = logging.getLogger(__name__)
 
@@ -228,18 +231,27 @@ class BaseGLM(Fittable, Predictable):
     Model instances are NOT thread-safe during fitting. Create separate instances
     for concurrent fitting operations.
     """
-    
-    def __init__(self, family: str = settings.default_family, link: str = settings.default_link, max_iterations: int = settings.max_iterations) -> None:
+
+    def __init__(
+        self,
+        family: str = settings.default_family,
+        link: str = settings.default_link,
+        max_iterations: int = settings.max_iterations,
+        fitting_strategy: Optional[FittingStrategy] = None,
+    ) -> None:
         self.family: str = family.lower()
         self.link: str = link.lower()
         self.max_iterations: int = max_iterations
+        self.fitting_strategy: FittingStrategy = (
+            fitting_strategy or StatsmodelsFitting()
+        )
         self._reset_state()
-        
+
         # Validate family-link combination
         self._validate_family_link_combination(self.family, self.link)
-        
+
         logger.info(f"Initialized {self.__class__.__name__} with family={family}, link={link}, max_iterations={max_iterations}")
-    
+
     def _reset_state(self) -> None:
         """
         Reset all fitted state to None.
@@ -683,116 +695,56 @@ class BaseGLM(Fittable, Predictable):
         self._offset_column = offset  # Store offset column name
         
         try:
-            family_obj = self._get_family_and_link()
-            
-            # Prepare offset (log scale) - work on copy to avoid mutation
-            if offset:
-                log_offset = np.log(data[offset].clip(lower=1e-10))
-                logger.debug(
-                    f"Using offset: {offset} "
-                    f"(min={data[offset].min():.2e}, max={data[offset].max():.2e})"
-                )
-                
-                if weights:
-                    model = smf.glm(
-                        formula=formula,
-                        data=data,
-                        family=family_obj,
-                        offset=log_offset,
-                        freq_weights=data[weights]
-                    )
-                else:
-                    model = smf.glm(
-                        formula=formula,
-                        data=data,
-                        family=family_obj,
-                        offset=log_offset
-                    )
-            else:
-                if weights:
-                    model = smf.glm(
-                        formula=formula,
-                        data=data,
-                        family=family_obj,
-                        freq_weights=data[weights]
-                    )
-                else:
-                    model = smf.glm(
-                        formula=formula,
-                        data=data,
-                        family=family_obj
-                    )
-            
-            # Fit model
             kwargs.setdefault('maxiter', self.max_iterations)
-            backend_result = model.fit(**kwargs)
-            self._backend_result = backend_result
-            
-            # Check convergence
-            if not backend_result.converged:
-                warnings.warn(
-                    f"Model did not converge. Results may be unreliable. "
-                    "Consider: (1) scaling predictors, (2) checking for perfect "
-                    "separation, (3) simplifying model.",
-                    UserWarning
-                )
-            
-            # Compute dispersion
-            if self.family == 'poisson':
-                dispersion = (
-                    backend_result.pearson_chi2 / backend_result.df_resid 
-                    if backend_result.df_resid > 0 else 1.0
-                )
-            else:
-                dispersion = backend_result.scale
-            
-            # Create immutable standardized result
-            conf_int = backend_result.conf_int()
-            
-            self._result = ModelResult(
-                coefficients=dict(zip(
-                    backend_result.params.index,
-                    backend_result.params.values
-                )),
-                std_errors=dict(zip(
-                    backend_result.bse.index,
-                    backend_result.bse.values
-                )),
-                p_values=dict(zip(
-                    backend_result.pvalues.index,
-                    backend_result.pvalues.values
-                )),
-                confidence_intervals={
-                    param: (float(conf_int.loc[param, 0]), float(conf_int.loc[param, 1]))
-                    for param in conf_int.index
-                },
-                aic=float(backend_result.aic),
-                bic=float(backend_result.bic),
-                deviance=float(backend_result.deviance),
-                null_deviance=float(backend_result.null_deviance),
-                dispersion=float(dispersion),
-                predictions=self._to_array(backend_result.predict()),
-                residuals=self._to_array(backend_result.resid_deviance),
-                fitted_values=self._to_array(backend_result.fittedvalues),
-                n_obs=int(backend_result.nobs),
-                converged=bool(backend_result.converged),
-                _backend_result=backend_result
+
+            fit_result = self.fitting_strategy.fit(
+                data=data,
+                formula=formula,
+                family=self.family,
+                link=self.link,
+                offset=offset,
+                weights=weights,
+                **kwargs,
             )
-            
+
+            backend_result = fit_result.get('backend_result')
+            self._backend_result = backend_result
+
+            self._result = ModelResult(
+                coefficients=fit_result['coefficients'],
+                std_errors=fit_result['std_errors'],
+                p_values=fit_result['p_values'],
+                confidence_intervals=fit_result['confidence_intervals'],
+                aic=fit_result['aic'],
+                bic=fit_result['bic'],
+                deviance=fit_result['deviance'],
+                null_deviance=fit_result['null_deviance'],
+                dispersion=fit_result['dispersion'],
+                predictions=self._to_array(fit_result['predictions']),
+                residuals=self._to_array(fit_result['residuals']),
+                fitted_values=self._to_array(fit_result['fitted_values']),
+                n_obs=fit_result['n_obs'],
+                converged=fit_result['converged'],
+                _backend_result=backend_result,
+            )
+
             logger.info(
                 f"Model fitted successfully: AIC={self._result.aic:.2f}, "
                 f"dispersion={self._result.dispersion:.3f}, converged={self._result.converged}"
             )
-            
-            # Warn about overdispersion
-            if self.family == 'poisson' and dispersion > 1.5:
-                logger.warning(
-                    f"Overdispersion detected (dispersion={dispersion:.3f}). "
-                    "Consider using Negative Binomial family."
+
+            EventBus.publish(
+                ModelFittedEvent(
+                    model=self,
+                    timestamp=datetime.now(),
+                    formula=formula,
+                    aic=self._result.aic,
+                    n_obs=self._result.n_obs,
                 )
-            
+            )
+
             return self
-            
+
         except Exception as e:
             logger.error(f"Model fitting failed: {str(e)}")
             self._reset_state()  # Clear partial state on failure
