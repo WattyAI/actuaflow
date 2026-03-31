@@ -79,6 +79,15 @@ from actuaflow.portfolio.impact import (
     factor_sensitivity,
     mix_shift_analysis,
 )
+from actuaflow.diagnostics.diagnostics import (
+    actual_vs_expected,
+    claim_count_distribution,
+    coefficient_stability,
+    double_lift_chart,
+    loss_ratio_validation,
+    minimum_bias_check,
+    ActuarialDiagnostics,
+)
 
 # Utilities
 from actuaflow.utils.data import (
@@ -139,6 +148,13 @@ __all__ = [
     "compute_premium_impact",
     "factor_sensitivity",
     "mix_shift_analysis",
+    "actual_vs_expected",
+    "claim_count_distribution",
+    "coefficient_stability",
+    "double_lift_chart",
+    "loss_ratio_validation",
+    "minimum_bias_check",
+    "ActuarialDiagnostics",
     "compute_elasticity_curve",
     "estimate_demand_elasticity",
     # Utilities
