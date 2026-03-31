@@ -72,6 +72,7 @@ from actuaflow.portfolio.elasticity import (
     compute_elasticity_curve,
     estimate_demand_elasticity,
 )
+from actuaflow.portfolio.lifetime_value import CustomerLifetimeValue
 
 # Portfolio analysis
 from actuaflow.portfolio.impact import (
@@ -157,6 +158,7 @@ __all__ = [
     "ActuarialDiagnostics",
     "compute_elasticity_curve",
     "estimate_demand_elasticity",
+    "CustomerLifetimeValue",
     # Utilities
     "load_data",
     "validate_data",

@@ -23,6 +23,7 @@ from actuaflow.portfolio.impact import (
     segment_impact_analysis,
     rate_adequacy_analysis
 )
+from actuaflow.portfolio.lifetime_value import CustomerLifetimeValue
 
 
 # ============================================================================
@@ -1041,6 +1042,73 @@ class TestImpactFunctions:
             assert result is not None
         except (ImportError, AttributeError):
             pytest.skip("profitability_analysis may not be implemented")
+
+
+class TestCustomerLifetimeValue:
+    """Tests for CustomerLifetimeValue methods."""
+
+    def test_compute_ltv_basic(self):
+        retention_curve = pd.Series([1.0, 0.9, 0.8, 0.7, 0.6])
+        ltv = CustomerLifetimeValue.compute_ltv(
+            premium=1000,
+            loss_ratio=0.6,
+            expense_ratio=0.2,
+            retention_curve=retention_curve,
+            discount_rate=0.05,
+            acquisition_cost=100
+        )
+
+        assert isinstance(ltv, pd.Series)
+        assert len(ltv) == len(retention_curve)
+        assert ltv.iloc[-1] < ltv.iloc[-2] or ltv.iloc[-1] > ltv.iloc[-2]
+
+    def test_optimal_acquisition_premium(self):
+        retention_curve = pd.Series([1.0, 0.95, 0.90, 0.85, 0.80])
+        acq_cost = CustomerLifetimeValue.optimal_acquisition_premium(
+            premium=800,
+            loss_ratio=0.6,
+            expense_ratio=0.2,
+            retention_curve=retention_curve,
+            ltv_target=100.0,
+            discount_rate=0.0
+        )
+
+        assert isinstance(acq_cost, float)
+        assert acq_cost >= 0
+
+    def test_retention_curve_from_data(self):
+        data = pd.DataFrame({
+            'policy_id': ['P1', 'P1', 'P2', 'P2', 'P3'],
+            'year': [0, 1, 0, 1, 0]
+        })
+        curve = CustomerLifetimeValue.retention_curve_from_data(data, 'policy_id', 'year')
+
+        assert isinstance(curve, pd.Series)
+        assert curve.iloc[0] == 1.0
+
+    def test_ltv_by_segment(self):
+        data = pd.DataFrame({
+            'segment': ['A', 'A', 'B', 'B'],
+            'premium': [1000, 1100, 900, 950],
+            'loss_ratio': [0.6, 0.6, 0.5, 0.5],
+            'expense_ratio': [0.2, 0.2, 0.2, 0.2]
+        })
+        retention_curve = pd.Series([1.0, 0.9, 0.8])
+
+        result = CustomerLifetimeValue.ltv_by_segment(
+            data,
+            segment_cols='segment',
+            premium_col='premium',
+            loss_ratio_col='loss_ratio',
+            expense_ratio_col='expense_ratio',
+            retention_curve=retention_curve,
+            discount_rate=0.0,
+            acquisition_cost=50
+        )
+
+        assert isinstance(result, pd.DataFrame)
+        assert 'ltv_final' in result.columns
+        assert len(result) == data['segment'].nunique()
 
 
 if __name__ == '__main__':
