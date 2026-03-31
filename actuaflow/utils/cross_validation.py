@@ -193,6 +193,233 @@ class TimeSeriesSplit:
         return self.n_splits
 
 
+class StratifiedTimeSeriesSplit:
+    """Time-series split that enforces stratified test sets.
+
+    This class generates time-aware train/test splits the same way as
+    conventional ``TimeSeriesSplit``, but adds a stratification check on
+    each test slice. It ensures each distinct category in ``stratify_col``
+    appears with at least ``min_samples_per_stratum`` observations in every
+    test fold.
+    """
+
+    def __init__(
+        self,
+        n_splits: int = 5,
+        test_size: Optional[int] = None,
+        gap: int = 0,
+        stratify_col: Optional[str] = None,
+        min_samples_per_stratum: int = 1,
+    ):
+        if n_splits < 2:
+            raise ValueError("n_splits must be at least 2")
+        if gap < 0:
+            raise ValueError("gap must be non-negative")
+        if min_samples_per_stratum < 1:
+            raise ValueError("min_samples_per_stratum must be at least 1")
+
+        self.n_splits = n_splits
+        self.test_size = test_size
+        self.gap = gap
+        self.stratify_col = stratify_col
+        self.min_samples_per_stratum = min_samples_per_stratum
+
+    def split(
+        self,
+        data: pd.DataFrame,
+        date_col: Optional[str] = None,
+    ) -> Iterator[Tuple[np.ndarray, np.ndarray]]:
+        """Yield stratified train/test index pairs.
+
+        Parameters
+        ----------
+        data : pd.DataFrame
+            Dataframe containing all rows (must include date_col and
+            stratify_col).
+        date_col : str, optional
+            Column used for time ordering. If omitted then order in data is used.
+
+        Yields
+        ------
+        train_indices : np.ndarray
+        test_indices : np.ndarray
+
+        Raises
+        ------
+        ValueError
+            If required columns are missing or stratum minimum counts cannot be
+            satisfied in a test split.
+        """
+
+        if self.stratify_col is None:
+            raise ValueError("stratify_col must be provided")
+
+        if self.stratify_col not in data.columns:
+            raise ValueError(f"Stratify column '{self.stratify_col}' not found")
+
+        df = data.copy()
+        n_samples = len(df)
+
+        if date_col:
+            if date_col not in df.columns:
+                raise ValueError(f"Date column '{date_col}' not found in data")
+            df = df.sort_values(date_col).reset_index(drop=True)
+
+        if self.test_size is None:
+            test_size = n_samples // (self.n_splits + 1)
+        else:
+            test_size = self.test_size
+
+        if test_size <= 0:
+            raise ValueError("test_size must be positive")
+
+        total_required = test_size * self.n_splits + self.gap * self.n_splits
+        if total_required + 1 > n_samples:
+            raise ValueError(
+                f"Not enough data for {self.n_splits} splits. "
+                f"Required at least {total_required + 1}, available {n_samples}."
+            )
+
+        indices = np.arange(n_samples)
+        full_strata = set(df[self.stratify_col].dropna().unique())
+
+        for i in range(self.n_splits):
+            train_end = test_size * i
+            test_start = train_end + self.gap
+            test_end = test_start + test_size
+
+            if test_end > n_samples:
+                break
+
+            train_indices = indices[:train_end] if train_end > 0 else np.array([], dtype=int)
+            test_indices = indices[test_start:test_end]
+
+            test_strata_counts = df.iloc[test_indices][self.stratify_col].value_counts().to_dict()
+
+            missing = [
+                stratum
+                for stratum in full_strata
+                if test_strata_counts.get(stratum, 0) < self.min_samples_per_stratum
+            ]
+
+            if missing:
+                raise ValueError(
+                    f"Test split {i} does not satisfy min_samples_per_stratum="
+                    f"{self.min_samples_per_stratum}. Missing: {missing}."
+                )
+
+            yield train_indices, test_indices
+
+
+class AccidentYearSplit:
+    """Split data by accident year with development-based training filter.
+
+    Parameters
+    ----------
+    n_test_years : int
+        Number of most recent accident years used for the test set.
+    min_dev_months : int
+        Minimum months of development to include an accident year in training.
+    gap_years : int
+        Separation years between training and testing accident years.
+    """
+
+    def __init__(
+        self,
+        n_test_years: int = 1,
+        min_dev_months: int = 12,
+        gap_years: int = 0,
+    ):
+        if n_test_years < 1:
+            raise ValueError("n_test_years must be at least 1")
+        if min_dev_months < 0:
+            raise ValueError("min_dev_months must be non-negative")
+        if gap_years < 0:
+            raise ValueError("gap_years must be non-negative")
+
+        self.n_test_years = n_test_years
+        self.min_dev_months = min_dev_months
+        self.gap_years = gap_years
+
+    def split(
+        self,
+        data: pd.DataFrame,
+        accident_year_col: str,
+        eval_date: Union[str, datetime],
+    ) -> Iterator[Tuple[np.ndarray, np.ndarray]]:
+        """Yield one or more train/test index pairs by accident year.
+
+        Train years are those with sufficient development as of eval_date.
+        Test years are the n_test_years most recent (excluding gap_years).
+
+        Parameters
+        ----------
+        data: pd.DataFrame
+        accident_year_col: str
+        eval_date: Union[str, datetime]
+
+        Yields
+        ------
+        train_indices: np.ndarray
+        test_indices: np.ndarray
+
+        Raises
+        ------
+        ValueError
+            If required column is missing or not enough years are available.
+        """
+
+        if accident_year_col not in data.columns:
+            raise ValueError(f"Accident year column '{accident_year_col}' not found")
+
+        if isinstance(eval_date, str):
+            eval_date = pd.to_datetime(eval_date)
+        if not isinstance(eval_date, (datetime, pd.Timestamp)):
+            raise ValueError("eval_date must be a date or datetime")
+
+        df = data.copy()
+
+        try:
+            df['_accident_year'] = df[accident_year_col].astype(int)
+        except Exception as err:
+            raise ValueError("accident_year_col must contain integer years") from err
+
+        unique_years = sorted(df['_accident_year'].unique())
+
+        if len(unique_years) < self.n_test_years + self.gap_years:
+            raise ValueError("Not enough accident years for requested test and gap years")
+
+        test_end_year = unique_years[-1] - self.gap_years
+        test_start_year = test_end_year - self.n_test_years + 1
+
+        if test_start_year < unique_years[0]:
+            raise ValueError("Not enough history to select test years with given gap")
+
+        test_years = list(range(test_start_year, test_end_year + 1))
+
+        def months_developed(year: int) -> int:
+            year_start = datetime(year=year, month=1, day=1)
+            total_months = (eval_date.year - year_start.year) * 12 + (eval_date.month - year_start.month)
+            return max(total_months, 0)
+
+        train_years = [
+            year
+            for year in unique_years
+            if year < test_start_year and months_developed(year) >= self.min_dev_months
+        ]
+
+        if not train_years:
+            raise ValueError("No training years satisfy min_dev_months criteria")
+
+        train_indices = df[df['_accident_year'].isin(train_years)].index.to_numpy()
+        test_indices = df[df['_accident_year'].isin(test_years)].index.to_numpy()
+
+        if len(test_indices) == 0:
+            raise ValueError("No rows selected for test set")
+
+        yield train_indices, test_indices
+
+
 def cross_val_score(
     model: Any,
     data: pd.DataFrame,

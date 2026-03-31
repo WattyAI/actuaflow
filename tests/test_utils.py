@@ -39,7 +39,13 @@ from actuaflow.utils.validation import (
     validate_numeric_column,
     validate_categorical_column
 )
-from actuaflow.utils.cross_validation import TimeSeriesSplit, cross_val_score, CVResult
+from actuaflow.utils.cross_validation import (
+    TimeSeriesSplit,
+    StratifiedTimeSeriesSplit,
+    AccidentYearSplit,
+    cross_val_score,
+    CVResult,
+)
 
 
 # ============================================================================
@@ -624,6 +630,100 @@ class TestTimeSeriesSplit:
         """Test get_n_splits method."""
         cv = TimeSeriesSplit(n_splits=7)
         assert cv.get_n_splits() == 7
+
+
+class TestStratifiedTimeSeriesSplit:
+    """Test StratifiedTimeSeriesSplit class."""
+
+    @pytest.fixture
+    def stratified_time_series_data(self):
+        dates = pd.date_range('2021-01-01', periods=100, freq='D')
+        strata = ['A', 'B', 'C']
+        return pd.DataFrame({
+            'date': dates,
+            'value': np.arange(100),
+            'stratum': [strata[i % len(strata)] for i in range(100)]
+        })
+
+    def test_stratified_split_success(self, stratified_time_series_data):
+        cv = StratifiedTimeSeriesSplit(
+            n_splits=3,
+            test_size=15,
+            gap=1,
+            stratify_col='stratum',
+            min_samples_per_stratum=3,
+        )
+        splits = list(cv.split(stratified_time_series_data, date_col='date'))
+
+        assert len(splits) == 3
+
+        for train_idx, test_idx in splits:
+            assert len(test_idx) == 15
+            test_strata = stratified_time_series_data.iloc[test_idx]['stratum'].value_counts()
+            assert all(test_strata.get(stratum, 0) >= 3 for stratum in ['A', 'B', 'C'])
+            if len(train_idx) > 0:
+                assert train_idx[-1] < test_idx[0]
+
+    def test_stratified_split_missing_stratum(self, stratified_time_series_data):
+        cv = StratifiedTimeSeriesSplit(
+            n_splits=3,
+            test_size=15,
+            gap=1,
+            stratify_col='stratum',
+            min_samples_per_stratum=6,
+        )
+        with pytest.raises(ValueError, match=r"does not satisfy min_samples_per_stratum"):
+            list(cv.split(stratified_time_series_data, date_col='date'))
+
+
+class TestAccidentYearSplit:
+    """Test AccidentYearSplit class."""
+
+    @pytest.fixture
+    def accident_year_data(self):
+        years = np.repeat(np.arange(2018, 2024), 10)
+        return pd.DataFrame({
+            'policy_id': np.arange(len(years)),
+            'accident_year': years,
+            'value': np.random.random(len(years)),
+        })
+
+    def test_accident_year_split_basic(self, accident_year_data):
+        splitter = AccidentYearSplit(n_test_years=2, min_dev_months=12, gap_years=0)
+        eval_date = pd.Timestamp('2023-12-31')
+
+        train_idx, test_idx = next(splitter.split(accident_year_data, 'accident_year', eval_date))
+
+        train_years = set(accident_year_data.loc[train_idx, 'accident_year'])
+        test_years = set(accident_year_data.loc[test_idx, 'accident_year'])
+
+        assert test_years == {2022, 2023}
+        assert train_years == {2018, 2019, 2020, 2021}
+
+    def test_accident_year_split_min_dev_months(self, accident_year_data):
+        splitter = AccidentYearSplit(n_test_years=2, min_dev_months=48, gap_years=0)
+        eval_date = pd.Timestamp('2023-12-31')
+
+        train_idx, test_idx = next(splitter.split(accident_year_data, 'accident_year', eval_date))
+        train_years = set(accident_year_data.loc[train_idx, 'accident_year'])
+
+        assert train_years == {2018, 2019}
+
+    def test_accident_year_split_with_gap(self, accident_year_data):
+        splitter = AccidentYearSplit(n_test_years=1, min_dev_months=12, gap_years=1)
+        eval_date = pd.Timestamp('2023-12-31')
+
+        train_idx, test_idx = next(splitter.split(accident_year_data, 'accident_year', eval_date))
+
+        assert set(accident_year_data.loc[test_idx, 'accident_year']) == {2022}
+        assert set(accident_year_data.loc[train_idx, 'accident_year']).issubset({2018, 2019, 2020, 2021})
+
+    def test_accident_year_split_not_enough_years(self, accident_year_data):
+        splitter = AccidentYearSplit(n_test_years=10, min_dev_months=12, gap_years=0)
+        eval_date = pd.Timestamp('2023-12-31')
+
+        with pytest.raises(ValueError):
+            next(splitter.split(accident_year_data, 'accident_year', eval_date))
 
 
 # ============================================================================
