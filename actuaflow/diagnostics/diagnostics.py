@@ -12,6 +12,7 @@ from actuaflow.diagnostics.actuarial import (
     minimum_bias_check,
     ActuarialDiagnostics,
 )
+from actuaflow.types import DiagnosticsResult
 
 __all__ = [
     'actual_vs_expected',
@@ -21,4 +22,5 @@ __all__ = [
     'loss_ratio_validation',
     'coefficient_stability',
     'ActuarialDiagnostics',
+    'DiagnosticsResult',
 ]

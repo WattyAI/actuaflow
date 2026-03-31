@@ -18,11 +18,12 @@ import re
 import warnings
 from copy import deepcopy
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any, Dict, Generic, List, Optional, Protocol, Tuple, TypeVar, Union
 
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
+from actuaflow.types import Fittable, ModelMetadata, Predictable, T
 import statsmodels.formula.api as smf
 from statsmodels.genmod import families
 from statsmodels.genmod.families import (
@@ -76,7 +77,7 @@ except ImportError:
 
 
 @dataclass(frozen=True)
-class ModelResult:
+class ModelResult(Generic[T]):
     """
     Immutable standardized model results (backend-agnostic).
     
@@ -154,10 +155,11 @@ class ModelResult:
     fitted_values: np.ndarray
     n_obs: int
     converged: bool
+    model: Optional[T] = field(repr=False, default=None, compare=False)
     _backend_result: Any = field(repr=False, default=None, compare=False)
 
 
-class BaseGLM:
+class BaseGLM(Fittable, Predictable):
     """
     Base class for Generalized Linear Models with comprehensive validation.
     

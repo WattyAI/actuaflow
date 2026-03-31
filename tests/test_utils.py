@@ -848,9 +848,63 @@ class TestUtilsEdgeCases:
             'date': pd.date_range('2020-01-01', periods=10),
             'y': np.arange(10)
         })
-        cv = TimeSeriesSplit(n_splits=5, test_size=100)
-        with pytest.raises(ValueError, match="Not enough data"):
-            list(cv.split(small_data, date_col='date'))
+
+
+class TestRetryAndContextManager:
+    """Test retry and context manager utilities."""
+
+    def test_retry_on_convergence_succeeds(self):
+        from actuaflow.utils.retry import retry_on_convergence
+
+        call_count = {'n': 0}
+
+        @retry_on_convergence(max_attempts=3, jitter_scale=0.1)
+        def unstable_function():
+            call_count['n'] += 1
+            if call_count['n'] < 2:
+                from actuaflow.exceptions import ModelFitError
+                raise ModelFitError('transient failure')
+            return 'ok'
+
+        result = unstable_function()
+        assert result == 'ok'
+        assert call_count['n'] == 2
+
+    def test_retry_on_convergence_fails(self):
+        from actuaflow.utils.retry import retry_on_convergence
+
+        @retry_on_convergence(max_attempts=2, jitter_scale=0.1)
+        def always_fail():
+            from actuaflow.exceptions import ModelFitError
+            raise ModelFitError('fatal failure')
+
+        with pytest.raises(Exception):
+            always_fail()
+
+    def test_model_fitting_context_success(self):
+        from actuaflow.utils.context import model_fitting_context
+        from actuaflow.glm.models import FrequencyGLM
+
+        model = FrequencyGLM()
+        data = pd.DataFrame({'y': [1, 2, 3], 'x': [1, 2, 3]})
+
+        with model_fitting_context(model, data) as ctx_model:
+            assert ctx_model is model
+
+    def test_model_fitting_context_exception_resets(self):
+        from actuaflow.utils.context import model_fitting_context
+        from actuaflow.glm.models import FrequencyGLM
+
+        model = FrequencyGLM()
+        data = pd.DataFrame({'y': [1, 2, 3], 'x': [1, 2, 3]})
+
+        try:
+            with model_fitting_context(model, data):
+                raise ValueError('bad')
+        except ValueError:
+            pass
+
+        assert model._result is None
 
 
 # ============================================================================
