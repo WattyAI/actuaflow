@@ -29,7 +29,9 @@ from actuaflow.exposure.rating import (
     create_rating_table,
     compute_credibility_weighted_rate,
     compute_experience_mod,
+    apply_exposure_curve,
 )
+from actuaflow.exposure.exposure_curves import ExposureCurve
 from actuaflow.exposure.trending import (
     apply_trend_factor,
     apply_inflation,
@@ -156,6 +158,47 @@ class TestComputeRatePerExposure:
         rate = compute_rate_per_exposure(pure_premium=1e10, exposure=1e5)
         assert np.isfinite(rate)
         assert rate > 0
+
+
+class TestExposureCurve:
+    """Unit tests for ExposureCurve and rating integration."""
+
+    def test_fit_and_predict_linear_curve(self):
+        exposures = np.array([1, 2, 3, 4, 5])
+        losses = np.array([10, 22, 33, 44, 55])  # roughly 10x exposure with slight drift
+
+        curve = ExposureCurve(degree=1)
+        curve.fit(exposures=exposures, losses=losses)
+
+        factors = curve.exposure_factor(exposures)
+        assert len(factors) == 5
+        assert np.all(factors > 0)
+
+        # for baseline exposure equal to average, factor should be around 1.0
+        mid = curve.exposure_factor(3)
+        assert np.isfinite(mid)
+
+    def test_adjust_exposure(self):
+        exposures = pd.Series([1.0, 2.0, 3.0])
+        losses = pd.Series([12.0, 22.0, 36.0])
+
+        curve = ExposureCurve(degree=1).fit(exposures=exposures, losses=losses)
+        adjusted = curve.adjust_exposure(exposures)
+
+        assert isinstance(adjusted, pd.Series)
+        assert len(adjusted) == len(exposures)
+
+    def test_apply_exposure_curve_function(self):
+        exposures = np.array([1, 2, 3, 4, 5])
+        losses = np.array([20, 40, 60, 80, 100])
+        base_rate = np.array([100.0, 100.0, 100.0, 100.0, 100.0])
+
+        curve = ExposureCurve(degree=1).fit(exposures=exposures, losses=losses)
+        result = apply_exposure_curve(base_rate=base_rate, exposure=exposures, exposure_curve=curve)
+
+        assert isinstance(result, np.ndarray)
+        assert len(result) == len(base_rate)
+        assert np.all(result > 0)
 
 
 # ============================================================================

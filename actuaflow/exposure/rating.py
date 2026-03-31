@@ -73,6 +73,30 @@ def compute_rate_per_exposure(
     return rate
 
 
+def apply_exposure_curve(
+    base_rate: Union[float, pd.Series, np.ndarray],
+    exposure: Union[float, pd.Series, np.ndarray],
+    exposure_curve: 'ExposureCurve',
+) -> Union[float, pd.Series, np.ndarray]:
+    """Adjust a base rate using an ExposureCurve factor."""
+    try:
+        from actuaflow.exposure.exposure_curves import ExposureCurve
+    except ImportError:
+        raise ImportError("ExposureCurve class is required for apply_exposure_curve")
+
+    if not isinstance(exposure_curve, ExposureCurve):
+        raise TypeError("exposure_curve must be an ExposureCurve instance")
+
+    factor = exposure_curve.exposure_factor(exposure)
+
+    if isinstance(base_rate, pd.Series):
+        return base_rate * factor
+    if isinstance(base_rate, np.ndarray):
+        return base_rate * np.asarray(factor)
+
+    return float(base_rate) * float(np.asarray(factor))
+
+
 def create_class_plan(
     data: pd.DataFrame,
     rating_factors: List[str],

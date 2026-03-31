@@ -38,7 +38,9 @@ __copyright__ = "Copyright (c) 2026–present Michael Watson"
 
 
 # Exposure rating
+from actuaflow.exposure.exposure_curves import ExposureCurve
 from actuaflow.exposure.rating import (
+    apply_exposure_curve,
     apply_relativities,
     compute_rate_per_exposure,
     create_class_plan,
@@ -127,6 +129,7 @@ __all__ = [
     "combine_models",
     # Exposure Rating
     "compute_rate_per_exposure",
+    "apply_exposure_curve",
     "create_class_plan",
     "apply_relativities",
     "apply_trend_factor",
