@@ -1,13 +1,23 @@
 # API Reference
 
-This folder is intended for the API reference. You can generate API pages automatically using `sphinx-apidoc` or the `sphinx.ext.autodoc` directives.
+This folder is intended for the API reference.
 
-To auto-generate stubs with sphinx-apidoc (from project root):
+.. toctree::
+   :maxdepth: 2
+
+   actuaflow
+   method_reference
+
+Generated pages are in this folder:
+
+- `actuaflow.rst` (package overview)
+- `method_reference.rst` (explicit module-level method index)
+
+Use:
 
 ```
 sphinx-apidoc -o docs/api actuaflow
 ```
 
-After generation, build the docs as shown in the project root: `make html` or `make.bat html`.
+Then rebuild with `make html` or `make.bat html` from project root.
 
-Auto-generated files will appear alongside this index. For manual additions, add Markdown files here and reference them from `docs/index.md`.

@@ -1,15 +1,14 @@
 # ActuaFlow Documentation
 
-Welcome to the ActuaFlow documentation. This site contains the API reference, conceptual guides, and runnable examples.
-
-## Sections
+ActuaFlow is a compact actuarial pricing toolkit for insurance pricing teams. It provides easy access to frequency-severity modeling, diagnostics, and rating tools.
 
 ```{toctree}
 :maxdepth: 2
 
+getting_started.md
 api/index.md
 guide/index.md
-examples/index.md
+changelog.rst
 ```
 
 ## Quick build

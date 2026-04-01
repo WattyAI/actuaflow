@@ -5,16 +5,38 @@ sys.path.insert(0, os.path.abspath('..'))
 
 project = 'ActuaFlow'
 author = 'Michael Watson'
+# Keep version in sync with pyproject.toml
 release = '0.1.0'
 
 extensions = [
     'sphinx.ext.autodoc',       # Pulls docstrings from code
     'sphinx.ext.autosummary',   # Generates summary tables
     'sphinx.ext.napoleon',      # Supports Google/NumPy style docstrings
+    'sphinx.ext.viewcode',      # Adds links to source code
+    'sphinx.ext.intersphinx',   # Link to external project docs
+    'sphinx.ext.doctest',       # Run doctests from docs
     'sphinx_autodoc_typehints', # Shows types in docs
     'myst_parser',              # Supports Markdown (.md)
-    'sphinx.ext.viewcode',      # Adds links to source code
 ]
+
+napoleon_google_docstring = False
+napoleon_numpy_docstring = True
+
+autodoc_default_options = {
+    'members': True,
+    'undoc-members': True,
+    'show-inheritance': True,
+}
+
+intersphinx_mapping = {
+    'python': ('https://docs.python.org/3', None),
+    'numpy': ('https://numpy.org/doc/stable/', None),
+    'pandas': ('https://pandas.pydata.org/pandas-docs/stable/', None),
+    'scipy': ('https://docs.scipy.org/doc/scipy/reference/', None),
+    'statsmodels': ('https://www.statsmodels.org/stable/', None),
+    'matplotlib': ('https://matplotlib.org/stable/', None),
+}
+
 
 # Napoleon settings for NumPy docstring style
 napoleon_google_docstring = False
