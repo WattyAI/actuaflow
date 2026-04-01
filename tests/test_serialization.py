@@ -462,9 +462,9 @@ class TestVersioning:
         # Create wrapper with version info
         model_bundle = {
             'model': fitted_glm_model,
-            'version': '0.1.0',
+            'version': '0.2.0',
             'created': pd.Timestamp.now().isoformat(),
-            'actuaflow_version': '0.1.0',
+            'actuaflow_version': '0.2.0',
         }
         
         # Serialize
@@ -475,7 +475,7 @@ class TestVersioning:
         with open(file_path, 'rb') as f:
             loaded = pickle.load(f)
         
-        assert loaded['version'] == '0.1.0'
+        assert loaded['version'] == '0.2.0'
         assert loaded['model'].fitted_
 
 

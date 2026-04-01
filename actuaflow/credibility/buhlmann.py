@@ -1,3 +1,12 @@
+"""
+Bühlmann Credibility Module
+
+Implements Bühlmann credibility for grouped loss data.
+
+Author: Michael Watson
+License: MPL-2.0
+"""
+
 import numpy as np
 import pandas as pd
 

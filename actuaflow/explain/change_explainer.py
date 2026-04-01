@@ -1,3 +1,12 @@
+"""
+Change Explainer Module
+
+Provides analysis utilities for comparing fitted GLM models (coefficients, diagnostics, premium impact).
+
+Author: Michael Watson
+License: MPL-2.0
+"""
+
 import logging
 from datetime import datetime
 from typing import Dict, Optional
@@ -62,6 +71,19 @@ def _get_diagnostic(model: BaseGLM) -> Dict[str, Optional[float]]:
 
 
 class ChangeExplainer:
+    """
+    Compare two fitted models and summarize consequences.
+
+    Parameters
+    ----------
+    model_a : BaseGLM
+        Baseline model.
+    model_b : BaseGLM
+        Comparison model.
+    labels : dict[str, str], optional
+        Optional variable labels.
+    """
+
     def __init__(self, model_a: BaseGLM, model_b: BaseGLM, labels: Optional[Dict[str, str]] = None):
         self.model_a = model_a
         self.model_b = model_b

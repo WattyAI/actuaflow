@@ -1,3 +1,17 @@
+"""
+Assumption Helper Module
+
+Utilities for assumption trend fitting and diagnostics within ActuaFlow.
+
+Provides:
+- Trend estimation from historical data
+- Statistical checks and sensitivity computations
+- Plotting and visualization helpers
+
+Author: Michael Watson
+License: MPL-2.0
+"""
+
 from dataclasses import dataclass
 from typing import Dict, Optional
 
@@ -9,6 +23,17 @@ import statsmodels.api as sm
 
 @dataclass
 class AssumptionHelper:
+    """
+    Assumption helper class.
+
+    High-level helper for trend fitting and assumption transforms.
+
+    Methods
+    -------
+    fit_trend
+        Fit trend for a value over time with optional weighting.
+    """
+
     @staticmethod
     def fit_trend(data: pd.DataFrame, value_col: str, date_col: str, weight_col: Optional[str] = None) -> Dict[str, float]:
         if value_col not in data.columns or date_col not in data.columns:

@@ -1,8 +1,33 @@
+"""
+Configuration Module
+
+Defines ActuaFlow system configuration and defaults.
+
+Provides:
+- ActuaFlowSettings pydantic settings class
+- Environment variable support
+
+Author: Michael Watson
+License: MPL-2.0
+"""
+
 from typing import Optional
 from pydantic_settings import BaseSettings
 
 
 class ActuaFlowSettings(BaseSettings):
+    """
+    Application configuration settings.
+
+    Parameters
+    ----------
+    n_jobs : int
+        CPU parallelism level.
+    cache_size : int
+        Cache item limit.
+    log_level : str
+        Logging verbosity.
+    """
     n_jobs: int = -1
     cache_size: int = 128
     log_level: str = "INFO"

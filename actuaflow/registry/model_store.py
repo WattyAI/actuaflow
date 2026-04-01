@@ -1,3 +1,12 @@
+"""
+Model Store Module
+
+Handles model serialization, metadata, and version comparisons.
+
+Author: Michael Watson
+License: MPL-2.0
+"""
+
 import logging
 import os
 import pickle
@@ -16,10 +25,23 @@ logger = logging.getLogger(__name__)
 
 class ModelStore:
     """
-    Model registry for storing and versioning GLM models.
+    Registry for saving and loading GLS models with consistency and history.
 
-    Provides persistent storage with metadata tracking for model comparison
-    and lifecycle management.
+    Parameters
+    ----------
+    base_path : str, optional
+        Path for model storage. Defaults to ~/.actuaflow/models.
+
+    Methods
+    -------
+    save(model, name, tag, reason)
+        Save model and metadata.
+    load(name, tag)
+        Load a model by tag.
+    list_versions(name)
+        List saved model tags.
+    compare(name, tag_a, tag_b)
+        Compare two model versions.
     """
 
     def __init__(self, base_path: Optional[str] = None):

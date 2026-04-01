@@ -174,7 +174,7 @@ ActuaFlow is a computational tool. Users must ensure:
 
 | Version | License | Author | Date |
 |---------|---------|--------|------|
-| 0.1.0 | MPL-2.0 | Michael Watson | 2026 |
+| 0.2.0 | MPL-2.0 | Michael Watson | 2026 |
 
 ---
 

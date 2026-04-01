@@ -1,3 +1,12 @@
+"""
+Limited Fluctuation Credibility Module
+
+Provides utilities for limited fluctuation credibility calculations and blending.
+
+Author: Michael Watson
+License: MPL-2.0
+"""
+
 import numpy as np
 from scipy.stats import norm
 

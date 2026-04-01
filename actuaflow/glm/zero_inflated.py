@@ -1,3 +1,12 @@
+"""
+Zero Inflated GLM Module
+
+Provides ZeroInflatedPoisson model with EM algorithm and prediction support.
+
+Author: Michael Watson
+License: MPL-2.0
+"""
+
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
@@ -20,7 +29,21 @@ from actuaflow.exceptions import (
 
 
 class ZeroInflatedPoisson(BaseGLM):
-    """Zero-Inflated Poisson model with EM fitting and diagnostics."""
+    """
+    Zero-Inflated Poisson model using EM algorithm.
+
+    Parameters
+    ----------
+    max_iterations : int
+        Maximum EM iterations.
+    tol : float
+        Convergence tolerance.
+
+    Attributes
+    ----------
+    fitted_ : bool
+        Whether the model has been fitted.
+    """
 
     def __init__(self, max_iterations: int = 100, tol: float = 1e-6):
         super().__init__(family='poisson', link='log', max_iterations=max_iterations)

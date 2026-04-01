@@ -1,3 +1,17 @@
+"""
+Projection Module
+
+Defines classes for building and applying assumption projection trends.
+
+Provides:
+- AssumptionTrend data objects
+- AssumptionProjector for multi-variable forecast
+- Serialization helpers (JSON)
+
+Author: Michael Watson
+License: MPL-2.0
+"""
+
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -9,6 +23,20 @@ import pandas as pd
 
 @dataclass
 class AssumptionTrend:
+    """
+    Assumption trend definition.
+
+    Parameters
+    ----------
+    variable : str
+        Variable name.
+    annual_rate : float
+        Target annual rate.
+    method : str, default='exponential'
+        Projection method: exponential, linear, or step.
+    comment : str
+        Optional description.
+    """
     variable: str
     annual_rate: float
     method: str = "exponential"
@@ -16,6 +44,21 @@ class AssumptionTrend:
 
 
 class AssumptionProjector:
+    """
+    Applies assumption trend definitions to data for projection.
+
+    Parameters
+    ----------
+    base_year : int
+        Origin year for projections.
+    target_year : int
+        Year to project to.
+
+    Attributes
+    ----------
+    trends : Dict[str, AssumptionTrend]
+        Trend definitions keyed by variable.
+    """
     VALID_METHODS = {"exponential", "linear", "step"}
 
     def __init__(self, base_year: int, target_year: int):

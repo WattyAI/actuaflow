@@ -1,3 +1,12 @@
+"""
+Type definitions and shared protocols for ActuaFlow models.
+
+Defines typed dicts and protocols used throughout the package.
+
+Author: Michael Watson
+License: MPL-2.0
+"""
+
 from __future__ import annotations
 
 from contextlib import AbstractContextManager
