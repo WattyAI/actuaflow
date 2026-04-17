@@ -90,6 +90,17 @@ class ChangeExplainer:
         self.labels = labels or {}
 
     def coefficient_changes(self) -> pd.DataFrame:
+        """coefficient_changes method.
+
+        Returns
+        -------
+        pd.DataFrame
+            Method return value.
+
+        Raises
+        ------
+        ValueError, TypeError or RuntimeError on invalid input.
+            Raised when an error condition occurs."""
         params_a = _safe_series(self.model_a.result_ if hasattr(self.model_a, 'result_') else None)
         params_b = _safe_series(self.model_b.result_ if hasattr(self.model_b, 'result_') else None)
 
@@ -126,6 +137,24 @@ class ChangeExplainer:
             baseline_b = params_b.iloc[0]
 
         def relativity(coef, baseline):
+            """relativity method.
+
+            Parameters
+            ----------
+            coef : Any
+                Description of coef.
+            baseline : Any
+                Description of baseline.
+
+            Returns
+            -------
+            Any
+                Method return value.
+
+            Raises
+            ------
+            ValueError, TypeError or RuntimeError on invalid input.
+                Raised when an error condition occurs."""
             return np.nan if pd.isna(coef) or pd.isna(baseline) or baseline == 0 else coef / baseline
 
         df['relativity_a'] = df['coef_a'].apply(lambda c: relativity(c, baseline_a))
@@ -137,6 +166,17 @@ class ChangeExplainer:
         return df.sort_values(by='relativity_pct_change', key=lambda x: x.abs(), ascending=False).reset_index(drop=True)
 
     def diagnostic_changes(self) -> pd.DataFrame:
+        """diagnostic_changes method.
+
+        Returns
+        -------
+        pd.DataFrame
+            Method return value.
+
+        Raises
+        ------
+        ValueError, TypeError or RuntimeError on invalid input.
+            Raised when an error condition occurs."""
         diag_a = _get_diagnostic(self.model_a)
         diag_b = _get_diagnostic(self.model_b)
 
@@ -167,6 +207,24 @@ class ChangeExplainer:
         }])
 
     def premium_impact(self, data: pd.DataFrame, exposure_col: Optional[str] = None) -> Dict[str, float]:
+        """premium_impact method.
+
+        Parameters
+        ----------
+        data : pd.DataFrame
+            Description of data.
+        exposure_col : Optional[str]
+            Description of exposure_col.
+
+        Returns
+        -------
+        Dict[str, float]
+            Method return value.
+
+        Raises
+        ------
+        ValueError, TypeError or RuntimeError on invalid input.
+            Raised when an error condition occurs."""
         pred_a = self.model_a.predict(data)
         pred_b = self.model_b.predict(data)
 
@@ -201,6 +259,17 @@ class ChangeExplainer:
         }
 
     def plain_english_summary(self) -> str:
+        """plain_english_summary method.
+
+        Returns
+        -------
+        str
+            Method return value.
+
+        Raises
+        ------
+        ValueError, TypeError or RuntimeError on invalid input.
+            Raised when an error condition occurs."""
         d_a = _get_diagnostic(self.model_a)
         d_b = _get_diagnostic(self.model_b)
 
@@ -235,6 +304,24 @@ class ChangeExplainer:
         return " ".join(instr) if instr else "No meaningful changes detected."
 
     def plot_coefficient_changes(self, top_n: int = 15) -> Any:
+        """plot_coefficient_changes method.
+
+        Parameters
+        ----------
+        top_n : int
+            Description of top_n.
+
+        Returns
+        -------
+        Any
+            Method return value.
+
+        Raises
+        ------
+        ImportError
+            Raised when an error condition occurs.
+        ValueError
+            Raised when an error condition occurs."""
         try:
             from matplotlib import pyplot as plt
             from matplotlib.figure import Figure
@@ -262,6 +349,22 @@ class ChangeExplainer:
         return fig
 
     def plot_premium_distribution(self, data: pd.DataFrame) -> Any:
+        """plot_premium_distribution method.
+
+        Parameters
+        ----------
+        data : pd.DataFrame
+            Description of data.
+
+        Returns
+        -------
+        Any
+            Method return value.
+
+        Raises
+        ------
+        ImportError
+            Raised when an error condition occurs."""
         try:
             from matplotlib import pyplot as plt
             from matplotlib.figure import Figure

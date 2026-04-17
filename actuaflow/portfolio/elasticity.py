@@ -230,6 +230,22 @@ def optimal_price(
     ... )
     """
     def profit_function(price):
+        """profit_function method.
+
+        Parameters
+        ----------
+        price : Any
+            Description of price.
+
+        Returns
+        -------
+        Any
+            Method return value.
+
+        Raises
+        ------
+        ValueError, TypeError or RuntimeError on invalid input.
+            Raised when an error condition occurs."""
         volume = current_volume * (price / current_price) ** elasticity
         profit = (price - cost_per_unit) * volume - fixed_costs
         return -profit  # Negative for minimization

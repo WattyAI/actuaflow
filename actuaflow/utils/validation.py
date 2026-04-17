@@ -28,14 +28,29 @@ try:
     )
 except ImportError:
     # Fallback - using different names to avoid redefinition
-    class InvalidFormulaError(ValueError): pass  # type: ignore
-    class InvalidFamilyError(ValueError): pass  # type: ignore
-    class InvalidLinkError(ValueError): pass  # type: ignore
-    class InvalidLoadingsError(ValueError): pass  # type: ignore
-    class MissingColumnError(ValueError): pass  # type: ignore
-    class InvalidValueError(ValueError): pass  # type: ignore
-    class MissingValueError(ValueError): pass  # type: ignore
-    class InvalidDataTypeError(TypeError): pass  # type: ignore
+    class InvalidFormulaError(ValueError):
+        """Raised when an input formula string is syntactically invalid."""
+
+    class InvalidFamilyError(ValueError):
+        """Raised when an unsupported distribution family is specified in validation."""
+
+    class InvalidLinkError(ValueError):
+        """Raised when an unsupported link function is specified in validation."""
+
+    class InvalidLoadingsError(ValueError):
+        """Raised when loadings dictionary values are invalid or inconsistent."""
+
+    class MissingColumnError(ValueError):
+        """Raised when a required DataFrame column is missing."""
+
+    class InvalidValueError(ValueError):
+        """Raised when a numeric value is outside allowed bounds."""
+
+    class MissingValueError(ValueError):
+        """Raised when required values are missing in data input."""
+
+    class InvalidDataTypeError(TypeError):
+        """Raised when an input is of the wrong data type."""
 
 
 def validate_formula(formula: str) -> bool:

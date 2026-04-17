@@ -154,7 +154,8 @@ def create_class_plan(
     try:
         from actuaflow.exceptions import MissingColumnError as MissingColumnError
     except ImportError:
-        class MissingColumnError(ValueError): pass  # type: ignore
+        class MissingColumnError(ValueError):
+            """Raised when a required rating factor column is missing in the input data."""
     
     for factor in rating_factors:
         if factor not in result.columns:

@@ -28,9 +28,43 @@ def retry_on_convergence(max_attempts: int = 3, jitter_scale: float = 0.5):
     """
 
     def decorator(func: F) -> F:
+        """decorator method.
+
+        Parameters
+        ----------
+        func : F
+            Description of func.
+
+        Returns
+        -------
+        F
+            Method return value.
+
+        Raises
+        ------
+        last_exc
+            Raised when an error condition occurs."""
 
         @functools.wraps(func)
         def wrapper(*args, **kwargs):
+            """wrapper method.
+
+            Parameters
+            ----------
+            *args : tuple
+                Description of *args.
+            **kwargs : dict
+                Description of **kwargs.
+
+            Returns
+            -------
+            Any
+                Method return value.
+
+            Raises
+            ------
+            last_exc
+                Raised when an error condition occurs."""
             attempt = 1
             last_exc = None
             while attempt <= max_attempts:

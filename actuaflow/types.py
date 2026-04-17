@@ -47,6 +47,26 @@ class Fittable(Protocol):
     """Protocol for objects that can be fitted."""
 
     def fit(self, data: pd.DataFrame, formula: str, **kwargs: Any) -> "Fittable":
+        """fit method.
+
+        Parameters
+        ----------
+        data : pd.DataFrame
+            Description of data.
+        formula : str
+            Description of formula.
+        **kwargs : dict
+            Description of **kwargs.
+
+        Returns
+        -------
+        'Fittable'
+            Method return value.
+
+        Raises
+        ------
+        ValueError, TypeError or RuntimeError on invalid input.
+            Raised when an error condition occurs."""
         ...
 
 
@@ -55,6 +75,22 @@ class Predictable(Protocol):
     """Protocol for objects that can predict."""
 
     def predict(self, newdata: Optional[pd.DataFrame] = None) -> np.ndarray:
+        """predict method.
+
+        Parameters
+        ----------
+        newdata : Optional[pd.DataFrame]
+            Description of newdata.
+
+        Returns
+        -------
+        np.ndarray
+            Method return value.
+
+        Raises
+        ------
+        ValueError, TypeError or RuntimeError on invalid input.
+            Raised when an error condition occurs."""
         ...
 
 

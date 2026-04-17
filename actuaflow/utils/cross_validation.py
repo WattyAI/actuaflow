@@ -398,6 +398,22 @@ class AccidentYearSplit:
         test_years = list(range(test_start_year, test_end_year + 1))
 
         def months_developed(year: int) -> int:
+            """months_developed method.
+
+            Parameters
+            ----------
+            year : int
+                Description of year.
+
+            Returns
+            -------
+            int
+                Method return value.
+
+            Raises
+            ------
+            ValueError, TypeError or RuntimeError on invalid input.
+                Raised when an error condition occurs."""
             year_start = datetime(year=year, month=1, day=1)
             total_months = (eval_date.year - year_start.year) * 12 + (eval_date.month - year_start.month)
             return max(total_months, 0)

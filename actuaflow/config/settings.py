@@ -42,6 +42,7 @@ class ActuaFlowSettings(BaseSettings):
     rust_threshold: int = 50_000
 
     class Config:
+        """Config class in ActuaFlow."""
         env_prefix = "ACTUAFLOW_"
 
 

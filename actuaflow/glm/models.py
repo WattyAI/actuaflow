@@ -53,17 +53,38 @@ try:
     )
 except ImportError:
     # Fallback to standard exceptions if exceptions.py not available yet
-    class ModelNotFittedError(ValueError): pass  # type: ignore
-    class ModelFitError(RuntimeError): pass  # type: ignore
-    class InvalidDataTypeError(TypeError): pass  # type: ignore
-    class MissingColumnError(ValueError): pass  # type: ignore
-    class InvalidValueError(ValueError): pass  # type: ignore
-    class EmptyDataError(ValueError): pass  # type: ignore
-    class InvalidFormulaError(ValueError): pass  # type: ignore
-    class InvalidPredictionTypeError(ValueError): pass  # type: ignore
-    class InvalidFamilyError(ValueError): pass  # type: ignore
-    class InvalidLinkError(ValueError): pass  # type: ignore
-    class PredictionDataMismatchError(ValueError): pass  # type: ignore
+    class ModelNotFittedError(ValueError):
+        """Raised when an operation requires a fitted model but the model is not yet fitted."""
+
+    class ModelFitError(RuntimeError):
+        """Raised when model fitting fails due to convergence or data issues."""
+
+    class InvalidDataTypeError(TypeError):
+        """Raised when input data is of an unsupported type or structure."""
+
+    class MissingColumnError(ValueError):
+        """Raised when a required input column is missing in the dataset."""
+
+    class InvalidValueError(ValueError):
+        """Raised when an input value is out of acceptable bounds or invalid."""
+
+    class EmptyDataError(ValueError):
+        """Raised when provided data is empty and cannot be modeled."""
+
+    class InvalidFormulaError(ValueError):
+        """Raised when a statistical formula string is invalid."""
+
+    class InvalidPredictionTypeError(ValueError):
+        """Raised when an unsupported prediction type is requested."""
+
+    class InvalidFamilyError(ValueError):
+        """Raised when an unsupported GLM family is specified."""
+
+    class InvalidLinkError(ValueError):
+        """Raised when an unsupported GLM link function is specified."""
+
+    class PredictionDataMismatchError(ValueError):
+        """Raised when prediction data columns do not match model feature names."""
 
 from actuaflow.config.settings import settings
 from actuaflow.core.events import EventBus, ModelFittedEvent, ModelPredictionEvent

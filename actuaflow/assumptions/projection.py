@@ -67,6 +67,28 @@ class AssumptionProjector:
         self.trends: Dict[str, AssumptionTrend] = {}
 
     def add_trend(self, variable: str, annual_rate: float, method: str = "exponential", comment: str = "") -> None:
+        """add_trend method.
+
+        Parameters
+        ----------
+        variable : str
+            Description of variable.
+        annual_rate : float
+            Description of annual_rate.
+        method : str
+            Description of method.
+        comment : str
+            Description of comment.
+
+        Returns
+        -------
+        None
+            Method return value.
+
+        Raises
+        ------
+        ValueError
+            Raised when an error condition occurs."""
         if method not in self.VALID_METHODS:
             raise ValueError(f"Invalid method '{method}'. Choose from {sorted(self.VALID_METHODS)}")
 
@@ -99,6 +121,26 @@ class AssumptionProjector:
         raise ValueError(f"Unsupported method '{method}'")
 
     def project_column(self, data: pd.DataFrame, col: str, date_col: str) -> pd.Series:
+        """project_column method.
+
+        Parameters
+        ----------
+        data : pd.DataFrame
+            Description of data.
+        col : str
+            Description of col.
+        date_col : str
+            Description of date_col.
+
+        Returns
+        -------
+        pd.Series
+            Method return value.
+
+        Raises
+        ------
+        KeyError
+            Raised when an error condition occurs."""
         if col not in data.columns:
             raise KeyError(f"Column '{col}' not found in data")
         if date_col not in data.columns:
@@ -116,6 +158,26 @@ class AssumptionProjector:
         return pd.Series(projected, index=data.index, name=f"{col}_projected")
 
     def apply_all(self, data: pd.DataFrame, date_col: str, inplace: bool = False) -> pd.DataFrame:
+        """apply_all method.
+
+        Parameters
+        ----------
+        data : pd.DataFrame
+            Description of data.
+        date_col : str
+            Description of date_col.
+        inplace : bool
+            Description of inplace.
+
+        Returns
+        -------
+        pd.DataFrame
+            Method return value.
+
+        Raises
+        ------
+        KeyError
+            Raised when an error condition occurs."""
         if date_col not in data.columns:
             raise KeyError(f"Date column '{date_col}' not found in data")
 
@@ -128,6 +190,17 @@ class AssumptionProjector:
         return df
 
     def assumption_table(self) -> pd.DataFrame:
+        """assumption_table method.
+
+        Returns
+        -------
+        pd.DataFrame
+            Method return value.
+
+        Raises
+        ------
+        ValueError, TypeError or RuntimeError on invalid input.
+            Raised when an error condition occurs."""
         rows = []
         for trend in self.trends.values():
             rows.append({
@@ -140,6 +213,22 @@ class AssumptionProjector:
         return pd.DataFrame(rows)
 
     def save_assumptions(self, path: Union[str, Path]) -> None:
+        """save_assumptions method.
+
+        Parameters
+        ----------
+        path : Union[str, Path]
+            Description of path.
+
+        Returns
+        -------
+        None
+            Method return value.
+
+        Raises
+        ------
+        ValueError, TypeError or RuntimeError on invalid input.
+            Raised when an error condition occurs."""
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -154,6 +243,24 @@ class AssumptionProjector:
 
     @classmethod
     def load_assumptions(cls, path: Union[str, Path]) -> "AssumptionProjector":
+        """load_assumptions method.
+
+        Parameters
+        ----------
+        cls : Any
+            Description of cls.
+        path : Union[str, Path]
+            Description of path.
+
+        Returns
+        -------
+        'AssumptionProjector'
+            Method return value.
+
+        Raises
+        ------
+        FileNotFoundError
+            Raised when an error condition occurs."""
         path = Path(path)
         if not path.exists():
             raise FileNotFoundError(f"Assumption file not found: {path}")
@@ -174,13 +281,74 @@ class AssumptionProjector:
 
 
 class InflationAdjuster(AssumptionProjector):
+    """InflationAdjuster class in ActuaFlow."""
     def add_severity_inflation(self, rate: float, comment: str = "") -> None:
+        """add_severity_inflation method.
+
+        Parameters
+        ----------
+        rate : float
+            Description of rate.
+        comment : str
+            Description of comment.
+
+        Returns
+        -------
+        None
+            Method return value.
+
+        Raises
+        ------
+        ValueError, TypeError or RuntimeError on invalid input.
+            Raised when an error condition occurs."""
         self.add_trend("severity", rate, method="exponential", comment=comment)
 
     def add_frequency_trend(self, rate: float, comment: str = "") -> None:
+        """add_frequency_trend method.
+
+        Parameters
+        ----------
+        rate : float
+            Description of rate.
+        comment : str
+            Description of comment.
+
+        Returns
+        -------
+        None
+            Method return value.
+
+        Raises
+        ------
+        ValueError, TypeError or RuntimeError on invalid input.
+            Raised when an error condition occurs."""
         self.add_trend("frequency", rate, method="exponential", comment=comment)
 
     def adjust_for_cpi(self, data: pd.DataFrame, loss_col: str, cpi_series: pd.Series, date_col: str) -> pd.Series:
+        """adjust_for_cpi method.
+
+        Parameters
+        ----------
+        data : pd.DataFrame
+            Description of data.
+        loss_col : str
+            Description of loss_col.
+        cpi_series : pd.Series
+            Description of cpi_series.
+        date_col : str
+            Description of date_col.
+
+        Returns
+        -------
+        pd.Series
+            Method return value.
+
+        Raises
+        ------
+        KeyError
+            Raised when an error condition occurs.
+        ValueError
+            Raised when an error condition occurs."""
         if loss_col not in data.columns:
             raise KeyError(f"Loss column '{loss_col}' not found in data")
         if date_col not in data.columns:

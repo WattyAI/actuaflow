@@ -206,6 +206,17 @@ class ZeroInflatedPoisson(BaseGLM):
 
     @property
     def result_(self):
+        """result_ method.
+
+        Returns
+        -------
+        Any
+            Method return value.
+
+        Raises
+        ------
+        ModelNotFittedError
+            Raised when an error condition occurs."""
         if not self._fitted or self.count_result_ is None:
             raise ModelNotFittedError("Model must be fitted first")
         return self.count_result_

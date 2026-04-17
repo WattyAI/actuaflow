@@ -135,6 +135,17 @@ class HurdleGamma(BaseGLM):
 
     @property
     def result_(self):
+        """result_ method.
+
+        Returns
+        -------
+        Any
+            Method return value.
+
+        Raises
+        ------
+        ModelNotFittedError
+            Raised when an error condition occurs."""
         if not self._fitted:
             raise ModelNotFittedError("Model must be fitted first")
         return {
@@ -271,6 +282,28 @@ class HurdleLognormal(HurdleGamma):
         return self
 
     def predict(self, newdata: pd.DataFrame = None, which: str = 'mean') -> np.ndarray:
+        """predict method.
+
+        Parameters
+        ----------
+        newdata : pd.DataFrame
+            Description of newdata.
+        which : str
+            Description of which.
+
+        Returns
+        -------
+        np.ndarray
+            Method return value.
+
+        Raises
+        ------
+        InvalidDataTypeError
+            Raised when an error condition occurs.
+        InvalidPredictionTypeError
+            Raised when an error condition occurs.
+        ModelNotFittedError
+            Raised when an error condition occurs."""
         if not self._fitted:
             raise ModelNotFittedError("Model must be fitted first")
 

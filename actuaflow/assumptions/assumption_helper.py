@@ -36,6 +36,30 @@ class AssumptionHelper:
 
     @staticmethod
     def fit_trend(data: pd.DataFrame, value_col: str, date_col: str, weight_col: Optional[str] = None) -> Dict[str, float]:
+        """fit_trend method.
+
+        Parameters
+        ----------
+        data : pd.DataFrame
+            Description of data.
+        value_col : str
+            Description of value_col.
+        date_col : str
+            Description of date_col.
+        weight_col : Optional[str]
+            Description of weight_col.
+
+        Returns
+        -------
+        Dict[str, float]
+            Method return value.
+
+        Raises
+        ------
+        KeyError
+            Raised when an error condition occurs.
+        ValueError
+            Raised when an error condition occurs."""
         if value_col not in data.columns or date_col not in data.columns:
             raise KeyError("value_col and date_col must exist in data")
 
@@ -66,6 +90,22 @@ class AssumptionHelper:
         fitted_wls = wls_model.predict(X)
 
         def avg_annual_rate(vec):
+            """avg_annual_rate method.
+
+            Parameters
+            ----------
+            vec : Any
+                Description of vec.
+
+            Returns
+            -------
+            Any
+                Method return value.
+
+            Raises
+            ------
+            ValueError, TypeError or RuntimeError on invalid input.
+                Raised when an error condition occurs."""
             pct_changes = np.diff(vec) / vec[:-1]
             return float(np.nanmean(pct_changes)) if len(pct_changes) > 0 else 0.0
 
@@ -102,6 +142,26 @@ class AssumptionHelper:
 
     @staticmethod
     def sensitivity_table(base_rate: float, n_years: int = 5, range_pct: float = 0.30) -> pd.DataFrame:
+        """sensitivity_table method.
+
+        Parameters
+        ----------
+        base_rate : float
+            Description of base_rate.
+        n_years : int
+            Description of n_years.
+        range_pct : float
+            Description of range_pct.
+
+        Returns
+        -------
+        pd.DataFrame
+            Method return value.
+
+        Raises
+        ------
+        ValueError
+            Raised when an error condition occurs."""
         if n_years < 1:
             raise ValueError("n_years must be >= 1")
         if not (0 <= range_pct <= 1):
@@ -121,6 +181,24 @@ class AssumptionHelper:
 
     @staticmethod
     def suggest_credibility_weight(n_years_data: int, line_of_business: str = "auto") -> Dict[str, float]:
+        """suggest_credibility_weight method.
+
+        Parameters
+        ----------
+        n_years_data : int
+            Description of n_years_data.
+        line_of_business : str
+            Description of line_of_business.
+
+        Returns
+        -------
+        Dict[str, float]
+            Method return value.
+
+        Raises
+        ------
+        ValueError, TypeError or RuntimeError on invalid input.
+            Raised when an error condition occurs."""
         if n_years_data >= 10:
             w = 0.90
         elif n_years_data >= 7:
@@ -140,6 +218,30 @@ class AssumptionHelper:
 
     @staticmethod
     def volatility_test(data: pd.DataFrame, value_col: str, date_col: str, n_windows: int = 3) -> Dict[str, float]:
+        """volatility_test method.
+
+        Parameters
+        ----------
+        data : pd.DataFrame
+            Description of data.
+        value_col : str
+            Description of value_col.
+        date_col : str
+            Description of date_col.
+        n_windows : int
+            Description of n_windows.
+
+        Returns
+        -------
+        Dict[str, float]
+            Method return value.
+
+        Raises
+        ------
+        KeyError
+            Raised when an error condition occurs.
+        ValueError
+            Raised when an error condition occurs."""
         if value_col not in data.columns or date_col not in data.columns:
             raise KeyError("value_col and date_col must exist in data")
 
@@ -190,6 +292,26 @@ class AssumptionHelper:
 
     @staticmethod
     def plot_trend_fit(data: pd.DataFrame, value_col: str, date_col: str):
+        """plot_trend_fit method.
+
+        Parameters
+        ----------
+        data : pd.DataFrame
+            Description of data.
+        value_col : str
+            Description of value_col.
+        date_col : str
+            Description of date_col.
+
+        Returns
+        -------
+        Any
+            Method return value.
+
+        Raises
+        ------
+        KeyError
+            Raised when an error condition occurs."""
         if value_col not in data.columns or date_col not in data.columns:
             raise KeyError("value_col and date_col must exist in data")
 
