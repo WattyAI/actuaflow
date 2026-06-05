@@ -115,6 +115,9 @@ from actuaflow.assumptions.assumption_helper import AssumptionHelper
 from actuaflow.credibility.buhlmann import BuhlmannCredibility
 from actuaflow.credibility.limited_fluctuation import LimitedFluctuationCredibility
 
+# Rate Optimization
+from actuaflow.optimization import ConstrainedRateOptimizer
+
 __all__ = [
     # Version
     "__version__",
@@ -179,4 +182,5 @@ __all__ = [
     "LimitedFluctuationCredibility",
     "ZeroInflatedPoisson",
     "ZeroInflatedNegativeBinomial",
+    "ConstrainedRateOptimizer",
 ]
