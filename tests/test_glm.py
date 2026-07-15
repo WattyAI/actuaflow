@@ -19,6 +19,7 @@ from actuaflow.glm.models import (
     BaseGLM, FrequencyGLM, SeverityGLM, TweedieGLM, ModelResult
 )
 from actuaflow.glm.gam import GAM
+from actuaflow.glm.mixed_models import HierarchicalGLM
 from actuaflow.glm.monotone_glm import MonotoneGLM
 from actuaflow.glm.quantile_regression import QuantileGLM
 from actuaflow.glm.qpp import FrequencyModel as QPPFrequencyModel, QPPAdjuster, QPPPricer
@@ -141,6 +142,45 @@ class TestBaseGLM:
         assert model.result_ is not None
         assert isinstance(model.result_, ModelResult)
         assert model.result_.converged
+
+    def test_hierarchical_glm_gaussian_fit_predict(self):
+        """Test HierarchicalGLM fitting and prediction for Gaussian family."""
+        np.random.seed(123)
+        data = pd.DataFrame({
+            'y': np.random.normal(0, 1, 80),
+            'x': np.random.normal(size=80),
+            'group': np.random.choice(['A', 'B', 'C', 'D'], size=80),
+        })
+
+        model = HierarchicalGLM(family='gaussian', link='identity', re_formula='1')
+        model.fit(data, 'y ~ x', 'group')
+
+        assert model.fitted_
+        assert isinstance(model.random_effects_, pd.DataFrame)
+        assert model.random_effects_.shape[0] == data['group'].nunique()
+        assert 0.0 <= model.icc() <= 1.0
+
+        preds = model.predict(data)
+        assert isinstance(preds, np.ndarray)
+        assert preds.shape[0] == len(data)
+        assert not np.isnan(preds).any()
+
+    def test_random_effects_summary_returns_dataframe(self):
+        """Test random_effects_summary returns a DataFrame for fitted HierarchicalGLM."""
+        np.random.seed(123)
+        data = pd.DataFrame({
+            'y': np.random.normal(0, 1, 50),
+            'x': np.random.normal(size=50),
+            'group': np.random.choice(['A', 'B', 'C'], size=50),
+        })
+
+        model = HierarchicalGLM(family='gaussian', link='identity', re_formula='1')
+        model.fit(data, 'y ~ x', 'group')
+        summary = model.random_effects_summary()
+
+        assert isinstance(summary, pd.DataFrame)
+        assert 'Intercept' in summary.columns or summary.shape[1] >= 1
+        assert summary.shape[0] == data['group'].nunique()
 
     def test_monotone_glm_constraints(self, sample_data):
         """Test monotonicity constraint application for ordered factor."""

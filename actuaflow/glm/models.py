@@ -406,7 +406,12 @@ class BaseGLM(Fittable, Predictable):
                 constraint="Column contains only missing values"
             )
     
-    def _validate_formula(self, formula: str, data: pd.DataFrame) -> None:
+    def _validate_formula(
+        self,
+        formula: str,
+        data: pd.DataFrame,
+        allow_negative_response: bool = False,
+    ) -> None:
         """
         Validate model formula syntax and variable existence.
         
@@ -416,6 +421,8 @@ class BaseGLM(Fittable, Predictable):
             R-style formula string
         data : pd.DataFrame
             Data containing variables
+        allow_negative_response : bool, default=False
+            If True, skip negative-value validation for the response.
         
         Raises
         ------
@@ -463,8 +470,8 @@ class BaseGLM(Fittable, Predictable):
                 n_invalid=n_missing
             )
         
-        # Check for negative values in response (invalid for count models)
-        if (data[response] < 0).any():
+        # Check for negative values in response when not explicitly allowed
+        if not allow_negative_response and (data[response] < 0).any():
             n_negative = int((data[response] < 0).sum())
             raise InvalidValueError(
                 column=response,
