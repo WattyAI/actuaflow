@@ -20,6 +20,7 @@ from actuaflow.glm.models import (
 )
 from actuaflow.glm.gam import GAM
 from actuaflow.glm.monotone_glm import MonotoneGLM
+from actuaflow.glm.quantile_regression import QuantileGLM
 from actuaflow.glm.zero_inflated import ZeroInflatedPoisson, ZeroInflatedNegativeBinomial
 from actuaflow.glm.hurdle import HurdleGamma, HurdleLognormal
 from actuaflow.glm.diagnostics import (
@@ -171,6 +172,35 @@ class TestBaseGLM:
         )
         model.fit(sample_data, 'claim_count ~ C(age_group)', offset='exposure')
         fig = model.plot_constrained_vs_unconstrained('age_group')
+
+        assert fig is not None
+        assert hasattr(fig, 'axes')
+
+    def test_quantile_glm_fit_and_predict(self, severity_data):
+        """Test quantile regression fitting and quantile prediction."""
+        model = QuantileGLM(quantile=0.75)
+        model.fit(severity_data, 'amount ~ age_group')
+
+        assert model.fitted_
+        preds = model.predict_quantile(severity_data)
+        assert preds.shape[0] == severity_data.shape[0]
+        assert isinstance(preds, np.ndarray)
+        assert 0.0 <= model.pseudo_r2 <= 1.0
+
+    def test_quantile_glm_multiple_quantiles(self, severity_data):
+        """Test multiple quantiles output shape and column names."""
+        model = QuantileGLM(quantile=0.5)
+        result = model.multiple_quantiles(severity_data, 'amount ~ age_group', quantiles=[0.25, 0.5, 0.75])
+
+        assert isinstance(result, pd.DataFrame)
+        assert list(result.columns) == ['q_0.25', 'q_0.5', 'q_0.75']
+        assert result.shape[0] == severity_data.shape[0]
+
+    def test_quantile_glm_plot_fan(self, severity_data):
+        """Test that quantile fan plot returns a Figure object."""
+        model = QuantileGLM(quantile=0.5)
+        model.fit(severity_data, 'amount ~ age_group')
+        fig = model.plot_quantile_fan(severity_data, variable='amount', quantiles=[0.25, 0.5, 0.75])
 
         assert fig is not None
         assert hasattr(fig, 'axes')

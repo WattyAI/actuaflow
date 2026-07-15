@@ -2,5 +2,6 @@
 
 from actuaflow.glm.gam import GAM
 from actuaflow.glm.monotone_glm import MonotoneGLM
+from actuaflow.glm.quantile_regression import QuantileGLM
 
-__all__ = ["GAM", "MonotoneGLM"]
+__all__ = ["GAM", "MonotoneGLM", "QuantileGLM"]
