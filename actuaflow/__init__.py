@@ -97,6 +97,7 @@ from actuaflow.utils.data import (
     validate_data,
     calculate_exposure,
 )
+from actuaflow.data import DataQualityChecker, AutoImputer
 from actuaflow.utils.validation import validate_family_link, validate_formula
 
 # Configuration
@@ -168,6 +169,8 @@ __all__ = [
     "load_data",
     "validate_data",
     "calculate_exposure",
+    "DataQualityChecker",
+    "AutoImputer",
     "validate_formula",
     "validate_family_link",
     # Configuration

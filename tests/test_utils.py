@@ -32,6 +32,8 @@ from actuaflow.utils.data import (
     prepare_severity_data,
     split_train_test,
     calculate_exposure,
+    DataQualityChecker,
+    AutoImputer,
 )
 from actuaflow.utils.validation import (
     validate_formula,
@@ -117,6 +119,51 @@ class TestSplitTrainTest:
             pd.testing.assert_frame_equal(test1, test2)
         except Exception:
             pytest.skip("Random state not implemented")
+
+
+class TestDataQualityUtilities:
+    """Tests for data quality tools in actuaflow.utils.data."""
+
+    @pytest.fixture
+    def quality_data(self):
+        return pd.DataFrame({
+            "num": [1.0, np.nan, 3.0, 1000.0],
+            "cat": ["a", None, "a", "b"],
+            "date": pd.to_datetime([
+                "2020-01-01",
+                "2020-02-01",
+                "2020-03-01",
+                "2020-04-01",
+            ]),
+            "target": [10.0, 20.0, 30.0, 40.0],
+        })
+
+    def test_missing_value_report(self, quality_data):
+        checker = DataQualityChecker(quality_data)
+        report = checker.missing_value_report()
+
+        assert "num" in report["column"].tolist()
+        assert report.loc[report["column"] == "num", "missing_count"].iloc[0] == 1
+        assert report.loc[report["column"] == "cat", "missing_count"].iloc[0] == 1
+
+    def test_auto_imputer_default_strategies(self, quality_data):
+        imputer = AutoImputer()
+        result = imputer.fit_transform(quality_data)
+
+        assert result["num"].isnull().sum() == 0
+        assert result["cat"].isnull().sum() == 0
+        assert result.loc[1, "num"] == 3.0
+        assert result.loc[1, "cat"] == "a"
+
+    def test_auto_imputer_constant_strategy(self, quality_data):
+        imputer = AutoImputer()
+        result = imputer.fit_transform(
+            quality_data,
+            strategy={"num": "constant", "num_fill": 5, "cat": "constant", "cat_fill": "x"},
+        )
+
+        assert result.loc[1, "num"] == 5
+        assert result.loc[1, "cat"] == "x"
 
 
 # ============================================================================
