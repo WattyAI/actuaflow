@@ -80,7 +80,7 @@ ActuaFlow is a Python library for building GLM-based frequency-severity pricing 
 - **Documentation**: Docstrings, examples, user guide
 
 ### Current release notes
-- Package version: 0.3.0
+- Package version: 0.3.1
 - New in this version: Model event bus (`ModelFittedEvent`, `ModelSavedEvent`), fitting strategy pattern (`FittingStrategy`), and `ModelStore` persistence.
 - Behavior note: `SeverityGLM.fit` performs zero filtering automatically and lognormal family is internally handled with transformation.
 - New `FrequencySeverityCopula` workflow for joint frequency/severity dependence modeling and aggregate loss simulation.

@@ -30,7 +30,7 @@ Example:
     >>> print(f"AIC: {diag['aic']:.2f}, Dispersion: {diag['dispersion']:.3f}")
 """
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 __author__ = "Michael Watson"
 __email__ = "michael@watsondataandrisksolutions.com"
 __license__ = "MPL-2.0"

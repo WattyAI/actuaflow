@@ -57,8 +57,8 @@ Security updates are provided for:
 
 | Version | Supported | End of Life |
 |---------|-----------|-------------|
-| 0.3.0 | ✅ Yes | TBD |
-| < 0.3.0 | ❌ No | N/A |
+| 0.3.1 | ✅ Yes | TBD |
+| < 0.3.1 | ❌ No | N/A |
 
 **Note:** As we're pre-1.0, each release is considered a separate major version. Always update to the latest version for security patches.
 

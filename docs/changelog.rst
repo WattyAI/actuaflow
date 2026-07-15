@@ -1,6 +1,11 @@
 Changelog
 =========
 
+Version v0.3.1 (pre-1.0)
+------------------------
+
+- Fixed wrong GitHub org/user in `pyproject.toml` project URLs and several docs (`README.md`, `INSTALLATION.md`, `SECURITY.md`): links pointed to the non-existent `github.com/actuaflow/actuaflow` instead of the actual repository at `github.com/WattyAI/actuaflow`, causing every GitHub link on the PyPI project page to 404. No code changes.
+
 Version v0.3.0 (pre-1.0)
 ------------------------
 
