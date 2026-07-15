@@ -211,15 +211,29 @@ class TestBaseGLM:
         model = QuantileGLM(quantile=0.75)
         model.fit(severity_data, 'amount ~ age_group')
 
-        adjuster = QPPAdjuster(severity_model=model, base_quantile=0.75)
-        preds = adjuster.predict_adjusted_severity(severity_data)
+        adjuster = QPPAdjuster(severity_model=model)
+        quantiles = np.full(len(severity_data), 0.75)
+        preds = adjuster.predict_adjusted_severity(severity_data, quantiles=quantiles)
 
         assert isinstance(preds, np.ndarray)
         assert preds.shape[0] == severity_data.shape[0]
         assert np.all(preds >= 0)
 
-    def test_qpp_pricer_combines_frequency_and_severity(self, severity_data):
-        """Test pricing using frequency and quantile severity models."""
+    def test_qpp_adjuster_accepts_row_level_quantiles(self, severity_data):
+        """Test QPPAdjuster with a per-row quantile vector."""
+        model = QuantileGLM(quantile=0.5)
+        model.fit(severity_data, 'amount ~ age_group')
+
+        adjuster = QPPAdjuster(severity_model=model)
+        quantiles = np.linspace(0.1, 0.9, len(severity_data))
+        preds = adjuster.predict_adjusted_severity(severity_data, quantiles=quantiles)
+
+        assert isinstance(preds, np.ndarray)
+        assert preds.shape[0] == severity_data.shape[0]
+        assert np.all(preds >= 0)
+
+    def test_qpp_pricer_prices_severity_quantile_only(self, severity_data):
+        """Test QPPPricer returns severity quantile premium and handles exposure."""
         data = severity_data.copy()
         data['exposure'] = np.random.uniform(0.5, 1.5, len(data))
         data['claim_count'] = np.random.poisson(0.1, len(data))
@@ -227,17 +241,22 @@ class TestBaseGLM:
         freq_model = QPPFrequencyModel(family='poisson', link='log')
         freq_model.fit('claim_count ~ age_group', data=data, offset='exposure')
 
-        sev_model = QuantileGLM(quantile=0.9)
+        sev_model = QuantileGLM(quantile=0.5)
         sev_model.fit(data, 'amount ~ age_group')
 
-        adjuster = QPPAdjuster(severity_model=sev_model, base_quantile=0.9)
-        pricer = QPPPricer(frequency_model=freq_model, severity_adjuster=adjuster)
+        adjuster = QPPAdjuster(severity_model=sev_model)
+        pricer = QPPPricer(frequency_model=freq_model, severity_adjuster=adjuster, base_quantile=0.9)
 
         premium = pricer.predict_premium(data, exposure='exposure')
+        pure_premium = pricer.predict_pure_premium(data)
 
         assert isinstance(premium, pd.Series)
+        assert isinstance(pure_premium, pd.Series)
         assert premium.shape[0] == data.shape[0]
+        assert pure_premium.shape[0] == data.shape[0]
         assert np.all(premium >= 0)
+        assert np.all(pure_premium >= 0)
+        assert np.allclose(premium / data['exposure'], pure_premium)
 
     def test_fit_with_weights(self, sample_data):
         """Test fitting with weights."""
