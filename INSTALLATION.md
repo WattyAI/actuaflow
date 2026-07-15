@@ -13,7 +13,7 @@ pip install actuaflow
 ### 1. Clone Repository
 
 ```bash
-git clone https://github.com/actuaflow/actuaflow.git
+git clone https://github.com/WattyAI/actuaflow.git
 cd actuaflow
 ```
 
@@ -223,7 +223,7 @@ For contributing to ActuaFlow:
 
 ```bash
 # Clone and install in development mode
-git clone https://github.com/actuaflow/actuaflow.git
+git clone https://github.com/WattyAI/actuaflow.git
 cd actuaflow
 pip install -e ".[dev]"
 
@@ -312,8 +312,8 @@ pip uninstall actuaflow
 ## Getting Help
 
 - **Documentation**: https://actuaflow.readthedocs.io
-- **Issues**: https://github.com/actuaflow/actuaflow/issues
-- **Discussions**: https://github.com/actuaflow/actuaflow/discussions
+- **Issues**: https://github.com/WattyAI/actuaflow/issues
+- **Discussions**: https://github.com/WattyAI/actuaflow/discussions
 
 ## Quick Test
 

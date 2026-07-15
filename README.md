@@ -99,7 +99,7 @@ pip install actuaflow
 Or install from source:
 
 ```bash
-git clone https://github.com/actuaflow/actuaflow.git
+git clone https://github.com/WattyAI/actuaflow.git
 cd actuaflow
 pip install -e .
 ```
@@ -478,15 +478,15 @@ If you use ActuaFlow in academic research, please cite:
   title = {ActuaFlow: Modern Actuarial Pricing Library},
   author = {Watson, Michael},
   year = {2025},
-  url = {https://github.com/actuaflow/actuaflow},
+  url = {https://github.com/WattyAI/actuaflow},
   license = {MPL-2.0}
 }
 ```
 
 ## Support
 
-- **Issues**: [GitHub Issues](https://github.com/actuaflow/actuaflow/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/actuaflow/actuaflow/discussions)
+- **Issues**: [GitHub Issues](https://github.com/WattyAI/actuaflow/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/WattyAI/actuaflow/discussions)
 - **Documentation**: [ReadTheDocs](https://actuaflow.readthedocs.io)
 
 ## Acknowledgments

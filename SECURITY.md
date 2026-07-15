@@ -256,8 +256,8 @@ If a security vulnerability is discovered in a released version:
 - ⏱️ Response: Within 48 hours
 
 **For General Support:**
-- 🐛 GitHub Issues: https://github.com/actuaflow/actuaflow/issues
-- 💬 GitHub Discussions: https://github.com/actuaflow/actuaflow/discussions
+- 🐛 GitHub Issues: https://github.com/WattyAI/actuaflow/issues
+- 💬 GitHub Discussions: https://github.com/WattyAI/actuaflow/discussions
 
 **For Licensing/Legal:**
 - See [LICENSING.md](LICENSING.md)

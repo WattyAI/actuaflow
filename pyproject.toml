@@ -61,10 +61,10 @@ docs = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/actuaflow/actuaflow"
+Homepage = "https://github.com/WattyAI/actuaflow"
 Documentation = "https://actuaflow.readthedocs.io"
-Repository = "https://github.com/actuaflow/actuaflow"
-"Bug Tracker" = "https://github.com/actuaflow/actuaflow/issues"
+Repository = "https://github.com/WattyAI/actuaflow"
+"Bug Tracker" = "https://github.com/WattyAI/actuaflow/issues"
 
 [tool.setuptools.packages.find]
 where = ["."]
