@@ -26,6 +26,11 @@ This release of ActuaFlow includes the following features as of the most recent 
 - Regulatory compliance module `actuaflow.compliance` (`RateIndicationSummary`, `RateFilingPackage`, `SERFFExporter`) for rate filing, anti-discrimination checks, and SERFF XML/CSV export
 - Data quality tools `DataQualityChecker` and `AutoImputer` in `actuaflow.data.quality`
 
+Known limitations (pre-1.0)
+----------------------------
+
+- **No test coverage for `actuaflow.compliance`** (`RateIndicationSummary`, `RateFilingPackage`, `SERFFExporter`). All other Phase 2 modules have test coverage (`rate_optimizer.py` 99%, `tariff/` 83-87%, etc.), but the compliance module currently has 0% coverage — there is no `tests/test_compliance.py`. Treat this module as unreviewed until tests are added; do not rely on it for actual regulatory filings without independent verification. Tracked as a pre-1.0 gap to close before a 1.0 release.
+
 Recent commit history (summary):
 
 - 4fc7a49 Phase 2_10 plus tests (FrequencySeverityCopula)
