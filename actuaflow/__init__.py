@@ -66,6 +66,7 @@ from actuaflow.glm.diagnostics import (
 
 # Core GLM models
 from actuaflow.glm.models import BaseGLM, FrequencyGLM, SeverityGLM, TweedieGLM
+from actuaflow.glm.gam import GAM
 from actuaflow.glm.zero_inflated import ZeroInflatedPoisson, ZeroInflatedNegativeBinomial
 from actuaflow.glm.hurdle import HurdleGamma, HurdleLognormal
 from actuaflow.portfolio.elasticity import (
@@ -127,6 +128,7 @@ __all__ = [
     "SeverityGLM",
     "TweedieGLM",
     "BaseGLM",
+    "GAM",
     # Diagnostics
     "compute_diagnostics",
     "compute_vif",

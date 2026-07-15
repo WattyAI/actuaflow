@@ -18,6 +18,7 @@ from scipy import stats
 from actuaflow.glm.models import (
     BaseGLM, FrequencyGLM, SeverityGLM, TweedieGLM, ModelResult
 )
+from actuaflow.glm.gam import GAM
 from actuaflow.glm.zero_inflated import ZeroInflatedPoisson, ZeroInflatedNegativeBinomial
 from actuaflow.glm.hurdle import HurdleGamma, HurdleLognormal
 from actuaflow.glm.diagnostics import (
@@ -259,6 +260,30 @@ class TestBaseGLM:
         
         link_pred = model.predict(type='link')
         response_pred = model.predict(type='response')
+
+    def test_gam_fit_patsy(self, large_data):
+        model = GAM(family='poisson', link='log', smoothing_method='patsy')
+        fitted = model.fit(large_data, 'y ~ x1 + x2 + C(x3)', smooth_terms={'x1': {'type': 'cr', 'df': 4}})
+        assert fitted.fitted_
+        assert isinstance(fitted.result_, ModelResult)
+
+    def test_gam_predict_before_fit_raises(self):
+        model = GAM()
+        with pytest.raises(ValueError, match='not been fitted'):
+            model.predict()
+
+    def test_partial_dependence_raises_for_non_numeric(self, large_data):
+        model = GAM(family='poisson', link='log', smoothing_method='patsy')
+        model.fit(large_data, 'y ~ x1 + C(x3)', smooth_terms={'x1': {'type': 'cr', 'df': 4}})
+        with pytest.raises(ValueError, match='only supports numeric terms'):
+            model.partial_dependence('x3', large_data)
+
+    def test_interaction_detection_returns_dataframe(self, large_data):
+        model = GAM(family='poisson', link='log', smoothing_method='patsy')
+        result = model.interaction_detection(large_data, 'y', [('x3', 'x2')])
+        assert isinstance(result, pd.DataFrame)
+        assert 'delta_aic' in result.columns
+        assert 'flag_improvement' in result.columns
 
 
 class TestZeroInflatedModels:
