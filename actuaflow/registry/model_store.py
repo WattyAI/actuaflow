@@ -128,7 +128,8 @@ class ModelStore:
         """
         pkl_path = self.base_path / name / f"{tag}.pkl"
         with open(pkl_path, 'rb') as f:
-            return pickle.load(f)
+            # Only ever loads locally-created model files from base_path, not untrusted/network input.
+            return pickle.load(f)  # nosec B301
 
     def list_versions(self, name: str) -> pd.DataFrame:
         """
