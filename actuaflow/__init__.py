@@ -53,6 +53,7 @@ from actuaflow.exposure.trending import (
 from actuaflow.freqsev.aggregate import AggregateModel, combine_models
 
 # Frequency-Severity workflow
+from actuaflow.freqsev.copula import FrequencySeverityCopula
 from actuaflow.freqsev.frequency import FrequencyModel
 from actuaflow.freqsev.severity import SeverityModel
 

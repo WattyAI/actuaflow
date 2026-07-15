@@ -20,6 +20,7 @@ Combine models:
 - Use `combine_models(freq_model, sev_model)` to create `AggregateModel`.
 - Use `predict_pure_premium(data, exposure='exposure')`.
 - Use `create_factor_table()` for frequency-severity relativities.
+- Use `FrequencySeverityCopula` to assess dependence, simulate joint frequency-severity outcomes, and estimate aggregate loss under correlation.
 
 Detailed method reference
 -------------------------
@@ -43,6 +44,14 @@ SeverityModel
 - `predict(newdata=None)`: returns expected claim severity on response scale.
 - `fit_large_loss_handler(amount_col='amount', threshold=None, percentile=None)`: fit large-loss quantile handler.
 - `analyze_residuals()`: resid std, skewness, kurtosis and QQ data.
+
+FrequencySeverityCopula
+~~~~~~~~~~~~~~~~~~~~~~~
+
+- `fit(data, freq_col, sev_col, weight_col=None)`: estimate dependence using Spearman rank correlation and compute tail dependence.
+- `simulate(n_sim=10000, random_state=None)`: simulate joint frequency and severity outcomes under the copula.
+- `dependence_summary()`: return Spearman rho, tail dependence, p-value, and alert guidance.
+- `expected_aggregate(n_policies=1, n_sim=10000, random_state=None)`: compute expected aggregate loss per policy and total exposure.
 
 AggregateModel
 ~~~~~~~~~~~~~~

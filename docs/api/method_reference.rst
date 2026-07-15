@@ -29,6 +29,36 @@ GLM
     :undoc-members:
     :show-inheritance:
 
+.. automodule:: actuaflow.glm.gam
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+.. automodule:: actuaflow.glm.monotone_glm
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+.. automodule:: actuaflow.glm.quantile_regression
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+.. automodule:: actuaflow.glm.qpp
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+.. automodule:: actuaflow.glm.bayesian_glm
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+.. automodule:: actuaflow.glm.mixed_models
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
 Frequency-Severity
 ------------------
 
@@ -43,6 +73,11 @@ Frequency-Severity
     :show-inheritance:
 
 .. automodule:: actuaflow.freqsev.aggregate
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+.. automodule:: actuaflow.freqsev.copula
     :members:
     :undoc-members:
     :show-inheritance:
@@ -73,6 +108,47 @@ Portfolio
     :undoc-members:
     :show-inheritance:
 
+Tariff & Rate Optimization
+---------------------------
+
+.. automodule:: actuaflow.tariff.factor_table
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+.. automodule:: actuaflow.tariff.tariff_plan
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+.. automodule:: actuaflow.tariff.rating_engine
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+.. automodule:: actuaflow.optimization.rate_optimizer
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+Regulatory Compliance
+----------------------
+
+.. automodule:: actuaflow.compliance.rate_indication
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+.. automodule:: actuaflow.compliance.rate_filing
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+.. automodule:: actuaflow.compliance.serff_export
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
 Utilities
 ---------
 
@@ -83,6 +159,11 @@ Utilities
 .. automodule:: actuaflow.utils.validation
     :members:
     :undoc-members:
+
+.. automodule:: actuaflow.data.quality
+    :members:
+    :undoc-members:
+    :show-inheritance:
 
 Other
 -----

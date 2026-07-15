@@ -34,6 +34,36 @@ GLM Models
     :undoc-members:
     :show-inheritance:
 
+.. automodule:: actuaflow.glm.gam
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+.. automodule:: actuaflow.glm.monotone_glm
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+.. automodule:: actuaflow.glm.quantile_regression
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+.. automodule:: actuaflow.glm.qpp
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+.. automodule:: actuaflow.glm.bayesian_glm
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+.. automodule:: actuaflow.glm.mixed_models
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
 Freq/Sev Workflow
 -----------------
 
@@ -48,6 +78,11 @@ Freq/Sev Workflow
     :show-inheritance:
 
 .. automodule:: actuaflow.freqsev.aggregate
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+.. automodule:: actuaflow.freqsev.copula
     :members:
     :undoc-members:
     :show-inheritance:
@@ -71,6 +106,37 @@ Exposure & Portfolio
     :members:
     :undoc-members:
 
+Tariff, Rate Optimization & Compliance
+---------------------------------------
+
+.. automodule:: actuaflow.tariff.factor_table
+    :members:
+    :undoc-members:
+
+.. automodule:: actuaflow.tariff.tariff_plan
+    :members:
+    :undoc-members:
+
+.. automodule:: actuaflow.tariff.rating_engine
+    :members:
+    :undoc-members:
+
+.. automodule:: actuaflow.optimization.rate_optimizer
+    :members:
+    :undoc-members:
+
+.. automodule:: actuaflow.compliance.rate_indication
+    :members:
+    :undoc-members:
+
+.. automodule:: actuaflow.compliance.rate_filing
+    :members:
+    :undoc-members:
+
+.. automodule:: actuaflow.compliance.serff_export
+    :members:
+    :undoc-members:
+
 Utilities
 ---------
 
@@ -79,5 +145,9 @@ Utilities
     :undoc-members:
 
 .. automodule:: actuaflow.utils.validation
+    :members:
+    :undoc-members:
+
+.. automodule:: actuaflow.data.quality
     :members:
     :undoc-members:

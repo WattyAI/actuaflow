@@ -11,7 +11,7 @@ This page walks through a minimal working example using the core ActuaFlow model
 .. code-block:: python
 
     import pandas as pd
-    from actuaflow import FrequencyModel, SeverityModel, combine_models
+    from actuaflow import FrequencyModel, SeverityModel, FrequencySeverityCopula, combine_models
 
     policy = pd.DataFrame({
         'policy_id': [1, 2, 3, 4, 5],
@@ -34,5 +34,14 @@ This page walks through a minimal working example using the core ActuaFlow model
     agg = combine_models(freq, sev)
     pure_premium = agg.predict_pure_premium(policy, exposure='exposure')
 
+    copula_data = pd.DataFrame({
+        'claim_count': [0, 1, 2, 1, 3],
+        'severity': [0.0, 120.0, 180.0, 140.0, 230.0],
+    })
+
+    copula = FrequencySeverityCopula(copula_type='gaussian')
+    copula.fit(copula_data, freq_col='claim_count', sev_col='severity')
+
     print('Pure premium:', pure_premium.tolist())
+    print('Dependence summary:', copula.dependence_summary())
     print('Frequency AIC:', freq.diagnostics_['aic'])

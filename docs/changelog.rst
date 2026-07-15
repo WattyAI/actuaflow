@@ -9,14 +9,40 @@ This first release of ActuaFlow includes the following features as of the most r
 - Core GLM wrappers and validation in `actuaflow.glm.models` (BaseGLM, FrequencyGLM, SeverityGLM, TweedieGLM)
 - Frequency and severity workflow classes in `actuaflow.freqsev.frequency` and `actuaflow.freqsev.severity`
 - Frequency-severity combination in `actuaflow.freqsev.aggregate` including pure premium and factor table support
+- New `FrequencySeverityCopula` in `actuaflow.freqsev.copula` for joint frequency/severity dependence modeling, simulation, and tail dependence summaries
 - Diagnostics utilities in `actuaflow.glm.diagnostics` and `actuaflow.diagnostics.diagnostics`
 - Exposure, rating, trending, and portfolio impact analysis helpers in `actuaflow.exposure` and `actuaflow.portfolio`
 - Model persistence in `actuaflow.registry.model_store` and event handling in `actuaflow.core.events`
 - Strategy pattern for fitting in `actuaflow.core.strategy`
 - Data validation and utility functions in `actuaflow.utils`
+- Rate optimization: `ConstrainedRateOptimizer` in `actuaflow.optimization.rate_optimizer` for credibility-bounded and linear-programming rate optimization with dislocation analysis
+- Tariff engine in `actuaflow.tariff` (`FactorTable`, `TariffPlan`, `RatingEngine`, `build_tariff_from_glm`) for base-rate/factor/tier rating, eligibility rules, JSON/YAML serialization, and version comparison
+- New GLM variant `GAM` in `actuaflow.glm.gam` for smooth non-linear predictor effects
+- New GLM variant `MonotoneGLM` in `actuaflow.glm.monotone_glm` applying post-fit isotonic monotonicity constraints to ordered predictors
+- New GLM variant `QuantileGLM` in `actuaflow.glm.quantile_regression` for conditional quantile regression and severity fan plots
+- Quantile Premium Principle (QPP) pricing workflow in `actuaflow.glm.qpp` (`FrequencyModel`, `QPPAdjuster`, `QPPPricer`)
+- New GLM variant `BayesianGLM` in `actuaflow.glm.bayesian_glm`, a PyMC-based Bayesian Poisson/Gamma GLM with credible intervals (optional `pymc` dependency)
+- New GLM variant `HierarchicalGLM` in `actuaflow.glm.mixed_models` for mixed-effects/hierarchical models via statsmodels `MixedLM` (with optional pymer4/rpy2 support for non-Gaussian families)
+- Regulatory compliance module `actuaflow.compliance` (`RateIndicationSummary`, `RateFilingPackage`, `SERFFExporter`) for rate filing, anti-discrimination checks, and SERFF XML/CSV export
+- Data quality tools `DataQualityChecker` and `AutoImputer` in `actuaflow.data.quality`
 
 Recent commit history (summary):
 
+- 4fc7a49 Phase 2_10 plus tests (FrequencySeverityCopula)
+- b1f4b2e Phase 2_9 plus tests (HierarchicalGLM / mixed models)
+- 5a51a3b Phase 2_8 plus tests (BayesianGLM)
+- 5380da4 Phase 2_7 plus tests (compliance / rate filing / SERFF export)
+- 9465445 Phase 2_5b QPP correction plus tests
+- 5ea8814 Phase 2_6 plus tests (data quality / auto-imputation)
+- 5ce3111 Phase 2_5b QPP plus tests
+- f50b06a Phase 2_5a plus tests (quantile regression)
+- e0ed9f0 Phase 2_4 plus tests (MonotoneGLM)
+- b938834 Phase 2_3 plus tests (GAM)
+- 72f5be3 Phase 2_2 plus tests (tariff engine)
+- ede6bdd Phase 2_1 plus tests (ConstrainedRateOptimizer)
+- c8d0d7b Further Update to docstrings
+- 92eb2ea updated docstrings and version number after phase 1
+- 72bcd14 updated documents up until end of phase 1
 - f4f4e86 phase 1_13 plus tests
 - 89830a4 phase 1_12 plus tests
 - 0d3e129 phase 1_11 plus tests

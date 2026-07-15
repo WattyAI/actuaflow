@@ -19,6 +19,11 @@ ActuaFlow is a Python library for building GLM-based frequency-severity pricing 
 - **Predictive performance**: Lift curves, Gini index, residual plots
 - **Formula parsing**: R-style formula notation with interactions and transformations
 - **Robust input validation**: NaN detection, response/weight validation, formula parsing
+- **GAM**: `actuaflow.glm.GAM` for smooth non-linear predictor effects
+- **MonotoneGLM**: `actuaflow.glm.MonotoneGLM` applies post-fit monotonicity constraints (increasing/decreasing) to ordered categorical predictors
+- **QuantileGLM**: `actuaflow.glm.QuantileGLM` conditional quantile regression (statsmodels `QuantReg`) with severity fan plots
+- **BayesianGLM**: `actuaflow.glm.BayesianGLM` PyMC-based Bayesian Poisson/Gamma GLM with credible intervals (requires optional `pymc` dependency)
+- **HierarchicalGLM**: `actuaflow.glm.HierarchicalGLM` mixed-effects/hierarchical GLM (statsmodels `MixedLM`, with optional pymer4/rpy2 support for non-Gaussian families)
 
 ### Frequency-Severity Workflow
 - **FrequencyModel**: Poisson/Negative Binomial models for claim counts
@@ -26,6 +31,8 @@ ActuaFlow is a Python library for building GLM-based frequency-severity pricing 
 - **AggregateModel**: Combined frequency-severity with pure premium calculation
 - **Automatic data preparation**: Policy+claims aggregation, automatic frequency table generation
 - **Flexible column naming**: Support for different policy/claim ID column names
+- **Frequency-Severity dependence modeling**: `FrequencySeverityCopula` for joint frequency/severity simulation, tail dependence, and aggregate loss analysis
+- **Quantile Premium Principle (QPP)**: `actuaflow.glm.qpp` (`FrequencyModel`, `QPPAdjuster`, `QPPPricer`) prices policies from the policy-specific severity quantile implied by the frequency model's zero-claim probability, rather than the expected loss
 - **Premium loading**: Sequential loadings for inflation, expenses, commission, profit, taxes
 - **Export capabilities**: Model summaries, factor relativities, rating tables
 
@@ -38,6 +45,7 @@ ActuaFlow is a Python library for building GLM-based frequency-severity pricing 
 - **On-leveling**: Mid-term rate change adjustments
 - **Experience modification**: Experience rating factors (EMR/XMod)
 - **Credibility weighting**: Complement experience data with prior information
+- **Tariff plans**: `actuaflow.tariff` (`TariffPlan`, `FactorTable`, `RatingEngine`) for base rates, factor relativities, tier adjustments, eligibility rules, JSON/YAML serialization, and version comparison; `build_tariff_from_glm()` builds a tariff plan directly from a fitted GLM's coefficients
 
 ### Portfolio & Impact Analysis
 - **Premium impact analysis**: Calculate impact of factor changes on portfolio premium
@@ -48,10 +56,18 @@ ActuaFlow is a Python library for building GLM-based frequency-severity pricing 
 - **Elasticity curves**: Revenue impact curves across price ranges
 - **Retention modeling**: Retention rate impact on portfolio profitability
 - **Scenario analysis**: Compare multiple rating strategies
+- **Constrained rate optimization**: `ConstrainedRateOptimizer` combines credibility-bounded and linear-programming rate optimization with dislocation analysis and dislocation plots
+
+### Regulatory Compliance
+- **Rate indication summaries**: `actuaflow.compliance.RateIndicationSummary` reports actual loss ratios, indicated rates, credibility weights, and selection flags for rate review
+- **Rate filing packages**: `actuaflow.compliance.RateFilingPackage` bundles rate indications and dislocation analyses, and runs anti-discrimination checks on protected-class attributes
+- **SERFF export**: `actuaflow.compliance.SERFFExporter` exports rating relativities to SERFF-compliant XML or flat CSV for regulatory submission (e.g. AR, CA, GR filings)
 
 ### Data Utilities
 - **Data loading**: CSV/Parquet support with polars fast reader
 - **Data validation**: Schema checking, missing value detection, type validation
+- **Data quality checks**: `DataQualityChecker` for missing-value/outlier reports, winsorising, factor consolidation, auto-binning, leakage checks, and calibration curves
+- **Auto-imputation**: `AutoImputer` for basic missing-value imputation
 - **Train-test split**: Stratified splits with random state control
 - **Time series cross-validation**: Temporal splits for time-dependent data
 - **Cross-validation scoring**: Model performance across folds
@@ -67,6 +83,12 @@ ActuaFlow is a Python library for building GLM-based frequency-severity pricing 
 - Package version: 0.2.0
 - New in this version: Model event bus (`ModelFittedEvent`, `ModelSavedEvent`), fitting strategy pattern (`FittingStrategy`), and `ModelStore` persistence.
 - Behavior note: `SeverityGLM.fit` performs zero filtering automatically and lognormal family is internally handled with transformation.
+- New `FrequencySeverityCopula` workflow for joint frequency/severity dependence modeling and aggregate loss simulation.
+- New GLM variants: `GAM`, `MonotoneGLM`, `QuantileGLM`, `BayesianGLM` (optional `pymc` dependency), `HierarchicalGLM` (mixed effects).
+- New Quantile Premium Principle (QPP) pricing workflow in `actuaflow.glm.qpp` (`FrequencyModel`, `QPPAdjuster`, `QPPPricer`). Note: `actuaflow.glm.qpp.FrequencyModel` is a lightweight QPP-specific wrapper and is distinct from the top-level `actuaflow.FrequencyModel` frequency-severity workflow class.
+- New tariff/rating engine (`actuaflow.tariff`: `TariffPlan`, `FactorTable`, `RatingEngine`) and constrained rate optimizer (`ConstrainedRateOptimizer`) with dislocation analysis.
+- New regulatory compliance module (`actuaflow.compliance`: `RateIndicationSummary`, `RateFilingPackage`, `SERFFExporter`) for rate filing and SERFF export.
+- New data quality tools (`DataQualityChecker`, `AutoImputer`) in `actuaflow.data`.
 
 ## Installation
 
