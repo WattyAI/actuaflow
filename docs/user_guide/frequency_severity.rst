@@ -76,4 +76,4 @@ Quick implementation guide
 5. Get pure premium with `aggregate_model.predict_pure_premium(newdata, exposure='exposure')`.
 6. Inspect diagnostics with `freq_model.diagnostics_`, `sev_model.diagnostics_`.
 
-Note: This reference corresponds to ActuaFlow v0.2.0 and reflects actual method behavior in code; any future versions may introduce additional methods.
+Note: This reference corresponds to ActuaFlow v0.3.0 and reflects actual method behavior in code; any future versions may introduce additional methods.

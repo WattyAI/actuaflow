@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.abspath('..'))
 project = 'ActuaFlow'
 author = 'Michael Watson'
 # Keep version in sync with pyproject.toml
-release = '0.2.0'
+release = '0.3.0'
 
 extensions = [
     'sphinx.ext.autodoc',       # Pulls docstrings from code

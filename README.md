@@ -80,7 +80,7 @@ ActuaFlow is a Python library for building GLM-based frequency-severity pricing 
 - **Documentation**: Docstrings, examples, user guide
 
 ### Current release notes
-- Package version: 0.2.0
+- Package version: 0.3.0
 - New in this version: Model event bus (`ModelFittedEvent`, `ModelSavedEvent`), fitting strategy pattern (`FittingStrategy`), and `ModelStore` persistence.
 - Behavior note: `SeverityGLM.fit` performs zero filtering automatically and lognormal family is internally handled with transformation.
 - New `FrequencySeverityCopula` workflow for joint frequency/severity dependence modeling and aggregate loss simulation.
@@ -318,22 +318,67 @@ Jupyter notebooks demonstrating common workflows:
 
 ```
 actuaflow/
-├── glm/              # GLM models and diagnostics
-│   ├── models.py     # FrequencyGLM, SeverityGLM, TweedieGLM
-│   └── diagnostics.py # VIF, lift curves, Gini, etc.
-├── freqsev/          # Frequency-severity workflow
-│   ├── frequency.py  # FrequencyModel
-│   ├── severity.py   # SeverityModel
-│   └── aggregate.py  # AggregateModel, premium calculation
-├── exposure/         # Exposure rating tools
-│   ├── rating.py     # Class plans, rate per exposure
-│   └── trending.py   # Trend factors, on-leveling
-├── portfolio/        # Portfolio analysis
-│   ├── impact.py     # Premium impact, mix-shift
-│   └── elasticity.py # Price elasticity, optimization
-└── utils/            # Utilities
-    ├── data.py       # Data loading, preparation
-    └── validation.py # Input validation
+├── glm/                  # GLM models and variants
+│   ├── models.py         # BaseGLM, FrequencyGLM, SeverityGLM, TweedieGLM
+│   ├── diagnostics.py    # VIF, lift curves, Gini, etc.
+│   ├── gam.py            # GAM (smooth non-linear effects)
+│   ├── monotone_glm.py   # MonotoneGLM (isotonic monotonicity constraints)
+│   ├── quantile_regression.py # QuantileGLM (conditional quantile regression)
+│   ├── qpp.py            # QPP pricing (FrequencyModel, QPPAdjuster, QPPPricer)
+│   ├── bayesian_glm.py   # BayesianGLM (PyMC-based, optional `pymc` dependency)
+│   ├── mixed_models.py   # HierarchicalGLM (mixed effects)
+│   ├── zero_inflated.py  # ZeroInflatedPoisson, ZeroInflatedNegativeBinomial
+│   └── hurdle.py         # HurdleGamma, HurdleLognormal
+├── freqsev/              # Frequency-severity workflow
+│   ├── frequency.py      # FrequencyModel
+│   ├── severity.py       # SeverityModel
+│   ├── aggregate.py      # AggregateModel, premium calculation
+│   ├── copula.py         # FrequencySeverityCopula (dependence modeling)
+│   └── large_loss.py     # LargeLossHandler
+├── exposure/             # Exposure rating tools
+│   ├── rating.py         # Class plans, rate per exposure
+│   ├── trending.py       # Trend factors, on-leveling
+│   └── exposure_curves.py # ExposureCurve
+├── portfolio/            # Portfolio analysis
+│   ├── impact.py         # Premium impact, mix-shift
+│   ├── elasticity.py     # Price elasticity, optimization
+│   └── lifetime_value.py # CustomerLifetimeValue
+├── tariff/               # Tariff plans and rating engine
+│   ├── factor_table.py   # FactorTable
+│   ├── tariff_plan.py    # TariffPlan (base rate, tiers, eligibility, serialization)
+│   └── rating_engine.py  # RatingEngine, build_tariff_from_glm
+├── optimization/         # Rate optimization
+│   └── rate_optimizer.py # ConstrainedRateOptimizer, dislocation analysis
+├── compliance/           # Regulatory filing support
+│   ├── rate_indication.py # RateIndicationSummary
+│   ├── rate_filing.py    # RateFilingPackage, anti-discrimination checks
+│   └── serff_export.py   # SERFFExporter (XML/CSV)
+├── diagnostics/          # Actuarial diagnostics
+│   ├── diagnostics.py    # ActuarialDiagnostics, loss_ratio_validation, etc.
+│   └── actuarial.py      # actual_vs_expected, double_lift_chart, minimum_bias_check
+├── credibility/          # Credibility weighting
+│   ├── buhlmann.py       # BuhlmannCredibility
+│   └── limited_fluctuation.py # LimitedFluctuationCredibility
+├── data/                 # Data quality
+│   └── quality.py        # DataQualityChecker, AutoImputer
+├── registry/             # Model persistence
+│   └── model_store.py    # ModelStore
+├── explain/              # Model interpretability
+│   └── change_explainer.py # ChangeExplainer
+├── assumptions/          # Assumption management
+│   ├── projection.py     # AssumptionProjector, InflationAdjuster
+│   └── assumption_helper.py # AssumptionHelper
+├── config/                # Configuration
+│   └── settings.py       # settings
+├── core/                 # Event bus and fitting strategy
+│   ├── events.py         # ModelFittedEvent, ModelSavedEvent
+│   └── strategy.py       # FittingStrategy
+└── utils/                # Utilities
+    ├── data.py           # Data loading, preparation
+    ├── validation.py     # Input validation
+    ├── cross_validation.py # TimeSeriesSplit, cross_val_score
+    ├── context.py         # model_fitting_context
+    └── retry.py           # retry_on_convergence
 ```
 
 ## Key Concepts

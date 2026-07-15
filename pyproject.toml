@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "actuaflow"
-version = "0.2.0"
+version = "0.3.0"
 description = "Modern actuarial pricing library for non-life insurance with GLM-based frequency-severity modeling"
 readme = "README.md"
 authors = [

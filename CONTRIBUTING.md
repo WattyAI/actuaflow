@@ -154,23 +154,68 @@ ActuaFlow follows these development standards:
 actuaflow/
 ├── __init__.py              # Package initialization
 ├── exceptions.py            # Custom exception hierarchy
-├── glm/                     # GLM models
-│   ├── models.py           # BaseGLM, FrequencyGLM, SeverityGLM
-│   └── diagnostics.py      # Model diagnostics
-├── freqsev/                # Frequency-severity workflows
-│   ├── frequency.py        # Frequency modeling
-│   ├── severity.py         # Severity modeling
-│   └── aggregate.py        # Combined models
-├── exposure/               # Exposure & rating tools
-│   ├── rating.py          # Rating calculations
-│   └── trending.py        # Trend adjustments
-├── portfolio/             # Portfolio analysis
-│   ├── impact.py          # Premium impact analysis
-│   └── elasticity.py      # Elasticity curves
-└── utils/                 # Utilities
-    ├── data.py            # Data loading/processing
-    ├── validation.py      # Input validation
-    └── cross_validation.py # Time-series CV
+├── types.py                 # Shared typed structures and protocols
+├── glm/                     # GLM models and variants
+│   ├── models.py            # BaseGLM, FrequencyGLM, SeverityGLM, TweedieGLM
+│   ├── diagnostics.py       # Model diagnostics
+│   ├── gam.py                # GAM
+│   ├── monotone_glm.py       # MonotoneGLM
+│   ├── quantile_regression.py # QuantileGLM
+│   ├── qpp.py                 # QPP pricing workflow
+│   ├── bayesian_glm.py        # BayesianGLM (optional `pymc` dependency)
+│   ├── mixed_models.py        # HierarchicalGLM
+│   ├── zero_inflated.py       # ZeroInflatedPoisson, ZeroInflatedNegativeBinomial
+│   └── hurdle.py               # HurdleGamma, HurdleLognormal
+├── freqsev/                 # Frequency-severity workflows
+│   ├── frequency.py         # Frequency modeling
+│   ├── severity.py          # Severity modeling
+│   ├── aggregate.py         # Combined models
+│   ├── copula.py            # FrequencySeverityCopula
+│   └── large_loss.py        # LargeLossHandler
+├── exposure/                # Exposure & rating tools
+│   ├── rating.py             # Rating calculations
+│   ├── trending.py           # Trend adjustments
+│   └── exposure_curves.py    # ExposureCurve
+├── portfolio/                # Portfolio analysis
+│   ├── impact.py             # Premium impact analysis
+│   ├── elasticity.py         # Elasticity curves
+│   └── lifetime_value.py     # CustomerLifetimeValue
+├── tariff/                   # Tariff plans and rating engine
+│   ├── factor_table.py       # FactorTable
+│   ├── tariff_plan.py        # TariffPlan
+│   └── rating_engine.py      # RatingEngine, build_tariff_from_glm
+├── optimization/              # Rate optimization
+│   └── rate_optimizer.py     # ConstrainedRateOptimizer
+├── compliance/                # Regulatory filing support
+│   ├── rate_indication.py    # RateIndicationSummary
+│   ├── rate_filing.py        # RateFilingPackage
+│   └── serff_export.py       # SERFFExporter
+├── diagnostics/                # Actuarial diagnostics
+│   ├── diagnostics.py        # ActuarialDiagnostics
+│   └── actuarial.py          # actual_vs_expected, double_lift_chart, etc.
+├── credibility/                # Credibility weighting
+│   ├── buhlmann.py           # BuhlmannCredibility
+│   └── limited_fluctuation.py # LimitedFluctuationCredibility
+├── data/                       # Data quality
+│   └── quality.py            # DataQualityChecker, AutoImputer
+├── registry/                   # Model persistence
+│   └── model_store.py        # ModelStore
+├── explain/                    # Model interpretability
+│   └── change_explainer.py   # ChangeExplainer
+├── assumptions/                 # Assumption management
+│   ├── projection.py         # AssumptionProjector, InflationAdjuster
+│   └── assumption_helper.py  # AssumptionHelper
+├── config/                     # Configuration
+│   └── settings.py           # settings
+├── core/                       # Event bus and fitting strategy
+│   ├── events.py              # ModelFittedEvent, ModelSavedEvent
+│   └── strategy.py            # FittingStrategy
+└── utils/                     # Utilities
+    ├── data.py               # Data loading/processing
+    ├── validation.py         # Input validation
+    ├── cross_validation.py   # Time-series CV
+    ├── context.py             # model_fitting_context
+    └── retry.py               # retry_on_convergence
 ```
 
 ---

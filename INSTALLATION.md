@@ -129,6 +129,16 @@ For Jupyter notebooks:
 pip install jupyter
 ```
 
+For `BayesianGLM` (required — `actuaflow.glm.BayesianGLM` raises `ImportError` at construction without it):
+```bash
+pip install pymc
+```
+
+For `HierarchicalGLM` with non-Gaussian families (optional — Gaussian mixed models work out of the box via `statsmodels`; Poisson/Gamma families use `pymer4`/`rpy2` with an R installation if available):
+```bash
+pip install pymer4 rpy2
+```
+
 ## Troubleshooting
 
 ### Import Error: No module named 'actuaflow'

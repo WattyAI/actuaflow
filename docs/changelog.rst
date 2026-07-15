@@ -1,10 +1,10 @@
 Changelog
 =========
 
-Version v0.2.0 (pre-1.0)
+Version v0.3.0 (pre-1.0)
 ------------------------
 
-This first release of ActuaFlow includes the following features as of the most recent commits:
+This release of ActuaFlow includes the following features as of the most recent commits:
 
 - Core GLM wrappers and validation in `actuaflow.glm.models` (BaseGLM, FrequencyGLM, SeverityGLM, TweedieGLM)
 - Frequency and severity workflow classes in `actuaflow.freqsev.frequency` and `actuaflow.freqsev.severity`
