@@ -19,6 +19,7 @@ from actuaflow.glm.models import (
     BaseGLM, FrequencyGLM, SeverityGLM, TweedieGLM, ModelResult
 )
 from actuaflow.glm.gam import GAM
+from actuaflow.glm.monotone_glm import MonotoneGLM
 from actuaflow.glm.zero_inflated import ZeroInflatedPoisson, ZeroInflatedNegativeBinomial
 from actuaflow.glm.hurdle import HurdleGamma, HurdleLognormal
 from actuaflow.glm.diagnostics import (
@@ -138,6 +139,42 @@ class TestBaseGLM:
         assert model.result_ is not None
         assert isinstance(model.result_, ModelResult)
         assert model.result_.converged
+
+    def test_monotone_glm_constraints(self, sample_data):
+        """Test monotonicity constraint application for ordered factor."""
+        sample_data = sample_data.copy()
+        sample_data['age_group'] = pd.Categorical(sample_data['age_group'], categories=['A', 'B', 'C'], ordered=True)
+
+        model = MonotoneGLM(
+            family='poisson',
+            link='log',
+            monotone_increasing=['age_group'],
+        )
+        model.fit(sample_data, 'claim_count ~ C(age_group)', offset='exposure')
+
+        assert model.fitted_
+        assert model._monotone_adjusted is True
+        constrained = model.constrained_variables()
+        assert 'age_group' in constrained
+        assert isinstance(constrained['age_group'], dict)
+        assert len(constrained['age_group']['levels']) >= 2
+
+    def test_plot_constrained_vs_unconstrained(self, sample_data):
+        """Test plotting constrained versus unconstrained level effects."""
+        sample_data = sample_data.copy()
+        sample_data['age_group'] = pd.Categorical(sample_data['age_group'], categories=['A', 'B', 'C'], ordered=True)
+
+        model = MonotoneGLM(
+            family='poisson',
+            link='log',
+            monotone_increasing=['age_group'],
+        )
+        model.fit(sample_data, 'claim_count ~ C(age_group)', offset='exposure')
+        fig = model.plot_constrained_vs_unconstrained('age_group')
+
+        assert fig is not None
+        assert hasattr(fig, 'axes')
+
     
     def test_fit_with_weights(self, sample_data):
         """Test fitting with weights."""
