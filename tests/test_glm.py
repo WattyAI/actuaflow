@@ -21,6 +21,7 @@ from actuaflow.glm.models import (
 from actuaflow.glm.gam import GAM
 from actuaflow.glm.monotone_glm import MonotoneGLM
 from actuaflow.glm.quantile_regression import QuantileGLM
+from actuaflow.glm.qpp import FrequencyModel as QPPFrequencyModel, QPPAdjuster, QPPPricer
 from actuaflow.glm.zero_inflated import ZeroInflatedPoisson, ZeroInflatedNegativeBinomial
 from actuaflow.glm.hurdle import HurdleGamma, HurdleLognormal
 from actuaflow.glm.diagnostics import (
@@ -205,7 +206,39 @@ class TestBaseGLM:
         assert fig is not None
         assert hasattr(fig, 'axes')
 
-    
+    def test_qpp_adjuster_predicts_quantile_severity(self, severity_data):
+        """Test that QPPAdjuster produces quantile-adjusted severity predictions."""
+        model = QuantileGLM(quantile=0.75)
+        model.fit(severity_data, 'amount ~ age_group')
+
+        adjuster = QPPAdjuster(severity_model=model, base_quantile=0.75)
+        preds = adjuster.predict_adjusted_severity(severity_data)
+
+        assert isinstance(preds, np.ndarray)
+        assert preds.shape[0] == severity_data.shape[0]
+        assert np.all(preds >= 0)
+
+    def test_qpp_pricer_combines_frequency_and_severity(self, severity_data):
+        """Test pricing using frequency and quantile severity models."""
+        data = severity_data.copy()
+        data['exposure'] = np.random.uniform(0.5, 1.5, len(data))
+        data['claim_count'] = np.random.poisson(0.1, len(data))
+
+        freq_model = QPPFrequencyModel(family='poisson', link='log')
+        freq_model.fit('claim_count ~ age_group', data=data, offset='exposure')
+
+        sev_model = QuantileGLM(quantile=0.9)
+        sev_model.fit(data, 'amount ~ age_group')
+
+        adjuster = QPPAdjuster(severity_model=sev_model, base_quantile=0.9)
+        pricer = QPPPricer(frequency_model=freq_model, severity_adjuster=adjuster)
+
+        premium = pricer.predict_premium(data, exposure='exposure')
+
+        assert isinstance(premium, pd.Series)
+        assert premium.shape[0] == data.shape[0]
+        assert np.all(premium >= 0)
+
     def test_fit_with_weights(self, sample_data):
         """Test fitting with weights."""
         sample_data['weights'] = np.random.uniform(0.5, 1.5, len(sample_data))

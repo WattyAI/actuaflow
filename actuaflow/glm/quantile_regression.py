@@ -54,6 +54,8 @@ class QuantileGLM(BaseGLM):
         self.quantile = float(quantile)
         self.solver = solver.lower()
         self._pseudo_r2: Optional[float] = None
+        self._training_data: Optional[pd.DataFrame] = None
+        self._fit_kwargs: Dict[str, Any] = {}
         self._check_parameters()
         super().__init__(family="gaussian", link="identity", max_iterations=max_iterations)
 
@@ -106,6 +108,8 @@ class QuantileGLM(BaseGLM):
             self._reset_state()
             raise ModelFitError(f"Failed to fit QuantileGLM: {exc}") from exc
 
+        self._training_data = data.copy()
+        self._fit_kwargs = kwargs.copy()
         predictions = self._to_array(fitted.predict(data))
         residuals = self._to_array(data[formula.split("~", 1)[0].strip()]) - predictions
         self._pseudo_r2 = self._compute_pseudo_r2(data, predictions)
@@ -177,6 +181,76 @@ class QuantileGLM(BaseGLM):
         if newdata is None:
             return self._result.predictions
         return self._to_array(self._backend_result.predict(newdata))
+
+    def predict_at_quantiles(
+        self,
+        newdata: pd.DataFrame,
+        quantiles: Sequence[float],
+    ) -> np.ndarray:
+        """
+        Predict values for variable quantiles at each observation.
+
+        This method supports observation-specific quantile levels. If
+        `quantiles` has the same length as `newdata`, each row receives its
+        own quantile estimate. If `quantiles` is shorter, the returned matrix
+        has shape (n_rows, n_quantiles).
+        """
+        if not self.fitted_:
+            raise ModelNotFittedError()
+        if self._training_data is None or self._formula is None:
+            raise ModelNotFittedError("Training data is required for dynamic quantile prediction")
+        if newdata is None or len(newdata) == 0:
+            raise InvalidValueError(
+                column="newdata",
+                constraint="newdata must be a non-empty DataFrame",
+            )
+        if not isinstance(newdata, pd.DataFrame):
+            raise InvalidDataTypeError(
+                column="newdata",
+                constraint="newdata must be a pandas DataFrame",
+            )
+
+        quantile_array = np.asarray(quantiles, dtype=float)
+        if quantile_array.ndim != 1 or quantile_array.size == 0:
+            raise InvalidValueError(
+                column="quantiles",
+                constraint="quantiles must be a non-empty one-dimensional sequence",
+            )
+
+        # Handle observation-specific quantiles
+        if quantile_array.size == len(newdata):
+            unique_quantiles, inverse = np.unique(quantile_array, return_inverse=True)
+            predictions = np.zeros(len(newdata), dtype=float)
+            for idx, uq in enumerate(unique_quantiles):
+                mask = inverse == idx
+                if uq <= 0.0:
+                    quantile_preds = np.full(len(newdata), float(np.min(self._training_data[self._formula.split("~", 1)[0].strip()])))
+                elif uq >= 1.0:
+                    quantile_preds = np.full(len(newdata), float(np.max(self._training_data[self._formula.split("~", 1)[0].strip()])))
+                else:
+                    temp_model = QuantileGLM(quantile=uq, solver=self.solver, max_iterations=self.max_iterations)
+                    temp_model.fit(self._training_data, self._formula, **self._fit_kwargs)
+                    quantile_preds = temp_model.predict_quantile(newdata)
+                predictions[mask] = quantile_preds[mask]
+            return predictions
+
+        # Handle multiple fixed quantiles
+        predictions = []
+        for uq in quantile_array:
+            if uq <= 0.0:
+                predictions.append(
+                    np.full(len(newdata), float(np.min(self._training_data[self._formula.split("~", 1)[0].strip()])))
+                )
+            elif uq >= 1.0:
+                predictions.append(
+                    np.full(len(newdata), float(np.max(self._training_data[self._formula.split("~", 1)[0].strip()])))
+                )
+            else:
+                temp_model = QuantileGLM(q=uq, solver=self.solver, max_iterations=self.max_iterations)
+                temp_model.fit(self._training_data, self._formula, **self._fit_kwargs)
+                predictions.append(temp_model.predict_quantile(newdata))
+
+        return np.column_stack(predictions)
 
     def multiple_quantiles(
         self,
